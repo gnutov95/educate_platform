@@ -7,3 +7,17 @@
 @media(max-width:1050px){.shell{grid-template-columns:194px minmax(0,1fr)}.sidebar{padding-inline:12px}.hero .infra{opacity:.75}}@media(max-width:760px){.shell{display:block}.sidebar{display:none;position:fixed;top:58px;left:0;bottom:0;height:auto;width:230px;z-index:5;box-shadow:15px 0 30px #0002}.sidebar-open{display:flex}.menu{display:grid}.topbar{position:sticky;top:0;z-index:4;min-height:58px}.dashboard-grid,.practice-grid,.lesson-layout{grid-template-columns:1fr}.lesson-nav{display:flex;flex-wrap:wrap}.hero .infra{opacity:.35;width:65%;right:-7%}.hero{min-height:0}.metrics{gap:6px}.metric{padding:9px;gap:6px}.metric-icon{width:28px;height:28px}.metric-icon svg{width:15px}.metric div span{font-size:.77rem}.metric strong{font-size:1rem}}@media(max-width:380px){.metric-icon{display:none}.topbar>div>svg:first-child{display:none}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
 .editor-loading{margin:0;padding:14px;min-height:250px}
+
+.workshop-cards{display:grid;gap:14px;margin-bottom:14px}
+.workshop-layout{display:grid;grid-template-columns:210px minmax(0,760px);gap:15px;align-items:start}
+.workshop-index{padding:17px}
+.workshop-index ol,.level ul{padding-left:20px}
+.workshop-index li,.level li{margin-bottom:8px}
+.workshop-index p{margin-bottom:0;color:var(--muted)}
+.workshop-lesson{margin-bottom:16px}
+.workshop-lesson h3{margin:15px 0 6px}
+.workshop-lesson fieldset{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 12px}
+.workshop-lesson legend{font-weight:700;padding-inline:4px}
+.workshop-lesson label{display:flex;align-items:center;gap:8px;padding-block:4px}
+.workshop-lesson [role=status]{margin:10px 0 0}
+@media(max-width:760px){.workshop-layout{grid-template-columns:minmax(0,1fr)}}

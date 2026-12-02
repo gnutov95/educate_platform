@@ -2,6 +2,9 @@ import React, {useEffect, useRef, useState, lazy, Suspense} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Activity, BookOpen, Check, ChevronRight, CircleHelp, Code2, Database, FlaskConical, GitFork, GraduationCap, LayoutDashboard, Map, Menu, Moon, Sun, Terminal, Timer, UserRound} from 'lucide-react';
 import {lessons, orders} from './content.js';
+import {workshops} from './workshops.js';
+import {curriculum} from './curriculum.js';
+import {Workshop, WorkshopCards, workshopProgressKey} from './Workshop.jsx';
 import './style.css';
 
 const SqlEditor = lazy(()=>import('./SqlEditor.jsx'));
@@ -15,7 +18,9 @@ const localProgress = () => {
 };
 const readPage = () => {
   const [page, task] = location.hash.slice(1).split('/');
-  return {page:navigation.some(([id])=>id===page) || page==='lesson' ? page : 'dashboard', task:lessons.find(lesson=>lesson.id===task) || lessons[0]};
+  const workshop=workshops.find(module=>module.id===task);
+  if (page==='workshop' && !workshop) return {page:'catalog'};
+  return {workshop,page:navigation.some(([id])=>id===page) || ['lesson','workshop'].includes(page) ? page : 'dashboard', task:lessons.find(lesson=>lesson.id===task) || lessons[0]};
 };
 async function api(path, body) {
   const response = await fetch('./api/'+path, body === undefined ? undefined : {
@@ -78,18 +83,21 @@ function Dashboard({completed, history}) {
   </>;
 }
 
-function LearningMap({completed}) {
-  const levels = [
-    ['Beginner','Основы ИТ, Linux, Bash, Python, сети и Git.'],
-    ['Junior','Пакеты, контейнеры, SQL, Nginx, Go и CI/CD.'],
-    ['Junior+','Kubernetes, IaC, очереди и наблюдаемость.'],
-    ['Middle','Облака, GitOps, SRE, безопасность и восстановление.'],
-    ['Advanced','Hardening, автономная сборка, закрытые сети и специализация Linux.']
-  ];
+function LearningMap({completed, workshopCompleted}) {
   const [plan,setPlan] = useState(6);
   return <><h1>Карта обучения</h1><p className="lead">От устройства Linux до эксплуатации распределённых сервисов.</p>
     <div className="plan card"><h2>Интенсив</h2><div className="tabs">{[3,6,12].map(months=><button type="button" key={months} aria-pressed={plan===months} onClick={()=>setPlan(months)}>{months} мес.</button>)}</div><p>{({3:'20–25 ч/нед. · основы и один проект',6:'12–16 ч/нед. · полный маршрут с повторением и разбором инцидентов',12:'7–10 ч/нед. · специализация и портфолио'})[plan]}</p></div>
-    <div className="level-list">{levels.map(([name,desc])=><section className="card level" key={name}><h2>{name}</h2><p>{desc}</p>{name==='Junior' ? <><a href="#catalog">SQL для диагностики сервисов · {completed.length}/3 навыка</a><small>Остальные модули запланированы</small></>:<small>Модули запланированы</small>}</section>)}</div>
+    <div className="level-list">{curriculum.map(({level,goal,modules})=><section className="card level" key={level}>
+      <h2>{level}</h2><p>{goal}</p>
+      {level==='Junior' && <p><a href="#lesson/filter">SQL для диагностики сервисов</a> · {completed.length}/3 навыка</p>}
+      <details open={level==='Beginner'}>
+        <summary>Программа уровня</summary>
+        <ul>{modules.map(([title,id])=><li key={title}>
+          {id?<a href={'#workshop/'+id}>{title}</a>:title}
+          <small>{id?(workshopCompleted.includes(id)?'Тест зачтён':'Доступен'):'Запланирован'}</small>
+        </li>)}</ul>
+      </details>
+    </section>)}</div>
   </>;
 }
 
@@ -213,6 +221,17 @@ function App() {
   const [mode,setMode]=useState('static');
   const [user,setUser]=useState(null);
   const [guest,setGuest]=useState(localProgress);
+  const [workshopCompleted,setWorkshopCompleted]=useState(()=>{
+    try {
+      const saved=JSON.parse(localStorage.getItem(workshopProgressKey));
+      return Array.isArray(saved) ? saved : [];
+    } catch { return []; }
+  });
+  function recordWorkshop(id) {
+    const updated=[...new Set([...workshopCompleted,id])];
+    localStorage.setItem(workshopProgressKey,JSON.stringify(updated));
+    setWorkshopCompleted(updated);
+  }
   const [serverProgress,setServerProgress]=useState(null);
   const [serverError,setServerError]=useState('');
   useEffect(()=>{
@@ -242,17 +261,18 @@ function App() {
   const progress = user ? serverProgress || {completed:[],history:[]} : guest;
   const sections={
     dashboard:<Dashboard {...progress}/>,
-    map:<LearningMap completed={progress.completed}/>,
-    catalog:<><h1>Каталог курсов</h1><p className="lead">Лекции и практические задания по DevOps.</p><div className="catalog"><CourseCard completed={progress.completed}/></div></>,
-    lesson:<Lecture lesson={route.task} completed={progress.completed}/>,
-    practice:<Practice key={(user?.email || 'guest')+':'+route.task.id} lesson={route.task} theme={theme} mode={mode} user={user} record={record} onServerProgress={refresh}/>,
+    map:<LearningMap completed={progress.completed} workshopCompleted={workshopCompleted}/>,
+    catalog:<><h1>Каталог курсов</h1><p className="lead">Лекции и практические задания по DevOps.</p><div className="catalog"><WorkshopCards completed={workshopCompleted}/><CourseCard completed={progress.completed}/></div></>,
+    workshop:route.workshop && <Workshop key={route.workshop.id} module={route.workshop} onQuizPassed={recordWorkshop}/>,
+    lesson:route.task && <Lecture lesson={route.task} completed={progress.completed}/>,
+    practice:route.task && <Practice key={(user?.email || 'guest')+':'+route.task.id} lesson={route.task} theme={theme} mode={mode} user={user} record={record} onServerProgress={refresh}/>,
     profile:<Profile mode={mode} user={user} progress={progress} onAuth={setUser}/>
   };
-  const sectionName=route.page==='lesson'?'Лекция':navigation.find(([id])=>id===route.page)?.[1];
+  const sectionName=route.page==='lesson'?'Лекция':route.page==='workshop'?'Модуль':navigation.find(([id])=>id===route.page)?.[1];
   return <div className="shell"><a className="skip" href="#main-content" onClick={event=>{event.preventDefault();document.querySelector('main').focus();}}>К содержанию</a>
     <aside className={'sidebar'+(open?' sidebar-open':'')}>
       <a className="brand" href="#dashboard"><span><Terminal size={23}/></span><strong>Satl Academy</strong></a>
-      <nav aria-label="Основная навигация">{navigation.map(([id,label,Icon])=><a key={id} aria-current={route.page===id || (id==='catalog' && route.page==='lesson')?'page':undefined} href={'#'+id}><Icon size={19}/>{label}</a>)}</nav>
+      <nav aria-label="Основная навигация">{navigation.map(([id,label,Icon])=><a key={id} aria-current={route.page===id || (id==='catalog' && ['lesson','workshop'].includes(route.page))?'page':undefined} href={'#'+id}><Icon size={19}/>{label}</a>)}</nav>
       <a className="repo" href="https://github.com/gnutov95/educate_platform"><GitFork size={18}/> Репозиторий</a>
     </aside>
     <div className="main-column"><header className="topbar"><button className="icon menu" aria-expanded={open} aria-label="Меню" onClick={()=>setOpen(!open)}><Menu size={21}/></button><div><GraduationCap size={19}/><span>Обучение</span><ChevronRight size={15}/><strong>{sectionName}</strong></div><button className="icon theme" aria-label={theme==='dark'?'Светлая тема':'Тёмная тема'} onClick={()=>setTheme(theme==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={20}/>:<Moon size={20}/>}</button><a className="icon profile" href="#profile" aria-label="Мой профиль"><UserRound size={19}/></a></header>
