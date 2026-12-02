@@ -46,6 +46,51 @@ export const lessons = [
     starter:'SELECT service, COUNT(*) AS errors\nFROM requests\nWHERE status BETWEEN 500 AND 599\nGROUP BY service;',
     solution:'SELECT service, COUNT(*) AS errors FROM requests WHERE status BETWEEN 500 AND 599 GROUP BY service HAVING COUNT(*) >= 2 ORDER BY errors DESC, service ASC;',
     hints:['Порог применяется к итоговым группам.','Количество строк в группе известно после GROUP BY.','Используй HAVING COUNT(*) >= 2, затем ORDER BY с двумя ключами.','Начни сортировку с ORDER BY errors DESC, …','SELECT service, COUNT(*) AS errors FROM requests WHERE status BETWEEN 500 AND 599 GROUP BY service HAVING COUNT(*) >= 2 ORDER BY errors DESC, service ASC;']
+  },
+  {
+    id:'rate', title:'Кто сильнее пострадал?', skill:'Доля ошибок', duration:18,
+    summary:'Сравни сервисы по доле 5xx, чтобы большой трафик не скрывал проблемы маленького сервиса.',
+    sections:[
+      ['Число ошибок и влияние','Gateway вернул 120 ошибок на 20 000 запросов, а checkout — 14 на 20. Первый лидер по количеству, второй по доле. Для оценки последствий дежурный смотрит на оба числа и выясняет, сколько пользователей затронуто. Отчёт по долям помогает выбрать, что исследовать первым.'],
+      ['Общий знаменатель','При WHERE status BETWEEN 500 AND 599 из выборки исчезнут успешные запросы, и каждый оставшийся сервис получит 100%. Условие помести внутрь агрегата CASE. Для этой задачи знаменатель включает только допустимые HTTP-статусы от 100 до 599. Неизвестные и некорректные значения учитывай отдельным показателем качества данных.'],
+      ['Дроби и сортировка','В SQLite деление двух целых может отбросить дробную часть. Множитель 100.0 переводит вычисление в вещественный тип. Отчёт сортируется по отображаемому округлённому проценту, затем по имени. В алерте порог обычно сравнивают с исходной долей: округление способно сдвинуть пограничное событие.'],
+      ['Маленькая выборка','Сто процентов на одном запросе и сто процентов на ста запросах — разные поводы для реакции. Добавь абсолютный объём и временное окно, прежде чем использовать процент для paging. Сверь, одинаково ли сервисы считают повторные попытки (retries).']
+    ],
+    example:'SELECT service, SUM(CASE WHEN status >= 400 THEN 1 ELSE 0 END) AS client_or_server_errors\nFROM requests WHERE status BETWEEN 100 AND 599 GROUP BY service;',
+    task:'Для каждого сервиса с допустимыми статусами верни service, total (число ответов 100–599), errors (число 500–599) и error_pct (процент, округлённый до одного знака). Сортируй по error_pct убыв., затем service возр.',
+    starter:'SELECT service, COUNT(*) AS total, 0 AS errors, 0 AS error_pct\nFROM requests GROUP BY service ORDER BY service;',
+    solution:'SELECT service, COUNT(*) AS total, SUM(CASE WHEN status BETWEEN 500 AND 599 THEN 1 ELSE 0 END) AS errors, ROUND(100.0 * SUM(CASE WHEN status BETWEEN 500 AND 599 THEN 1 ELSE 0 END) / COUNT(*), 1) AS error_pct FROM requests WHERE status BETWEEN 100 AND 599 GROUP BY service ORDER BY error_pct DESC, service;',
+    hints:['Успешные запросы нужны для расчёта доли.','Фильтр диапазона 100–599 убирает только некорректные коды.','Внутри SUM используй CASE для подсчёта ошибок.','Для процента используй ROUND(100.0 * … / COUNT(*), 1).']
+  },
+  {
+    id:'slowest', title:'Один запрос под микроскопом', skill:'Оконные функции', duration:22,
+    summary:'Найди по одному самому медленному запросу на сервис, чтобы открыть конкретный trace.',
+    sections:[
+      ['Агрегат теряет запись','MAX(duration_ms) сообщает задержку, но сам по себе не возвращает ID выбранного запроса переносимым способом. Два запроса могут разделять максимум. Для диагностики тебе нужен воспроизводимый выбор конкретной строки, а не произвольный идентификатор рядом с агрегатом.'],
+      ['Окно и порядок','ROW_NUMBER() в окне PARTITION BY service начинает нумерацию заново для каждого сервиса. Порядок duration_ms DESC, id ASC делает результат детерминированным: при равенстве задержек выбирается меньший id. RANK() при равных ключах может оставить несколько первых строк, если второго ключа нет.'],
+      ['Внешняя выборка','Результат оконной функции фильтруют во внешнем SELECT. Общий табличный запрос (CTE) позволяет назвать промежуточный набор и показать две фазы: сначала ранжирование, потом отбор позиции 1. Порядок в окне не задаёт порядок итогового отчёта.'],
+      ['Один максимум — только улика','Самый медленный запрос полезен для разбора trace. Он ничего не говорит о частоте долгих запросов. Дополняй разбор распределением задержек, размером выборки и сравнением до и после релиза.']
+    ],
+    example:'SELECT service, id, ROW_NUMBER() OVER (PARTITION BY service ORDER BY id) AS position FROM requests;',
+    task:'Верни service, id и duration_ms для самого медленного запроса каждого сервиса. При равенстве скорости бери меньший id. Сортируй по service.',
+    starter:'SELECT service, id, duration_ms FROM requests ORDER BY service, id;',
+    solution:'WITH ranked AS (SELECT service, id, duration_ms, ROW_NUMBER() OVER (PARTITION BY service ORDER BY duration_ms DESC, id ASC) AS position FROM requests) SELECT service, id, duration_ms FROM ranked WHERE position = 1 ORDER BY service;',
+    hints:['Итог должен содержать настоящую строку запроса.','По каждому сервису нужна отдельная нумерация.','Используй ROW_NUMBER() OVER (PARTITION BY service ORDER BY …).','Отбери position = 1 во внешнем SELECT.']
+  },
+  {
+    id:'coverage', title:'Ошибок нет. А данные есть?', skill:'Полнота телеметрии', duration:18,
+    summary:'Отличи отсутствие ошибок от отсутствия измерений, прежде чем закрывать инцидент.',
+    sections:[
+      ['Тишина и здоровье','Если агент перестал отправлять статус, число 5xx может упасть до нуля именно во время сбоя. Отчёт о здоровье начинается с проверки полноты наблюдений. В этой задаче строки с NULL и кодами вне диапазона считаются непригодными для расчёта HTTP-метрик.'],
+      ['COUNT и пропуски','COUNT(*) учитывает все строки в группе. COUNT(status) исключает NULL, но по-прежнему считает ошибочные коды вроде 600. Для валидности используй условие BETWEEN 100 AND 599. NULL даёт UNKNOWN и попадает в ELSE у CASE.'],
+      ['Сохрани невидимые группы','Если отфильтровать плохие статусы через WHERE, сервис без единой валидной записи исчезнет. Условная агрегация сохраняет такие сервисы с нулём валидных статусов. Сервис без единой записи не появится даже так: для него понадобится независимый реестр ожидаемых сервисов.'],
+      ['Что проверить дальше','Сравни долю пропусков до и после обновления агента. Затем проверь схему события и цепочку доставка → парсинг → хранение. При полном исчезновении сервиса опирайся на внешний синтетический запрос или независимую метрику.']
+    ],
+    example:'SELECT service, COUNT(*) AS seen, COUNT(status) AS non_null FROM requests GROUP BY service;',
+    task:'Для каждого сервиса верни service, seen (все записи) и invalid (число NULL и кодов вне 100–599). Сортируй по invalid убыв., затем service возр.',
+    starter:'SELECT service, COUNT(*) AS seen, 0 AS invalid FROM requests GROUP BY service ORDER BY service;',
+    solution:'SELECT service, COUNT(*) AS seen, SUM(CASE WHEN status BETWEEN 100 AND 599 THEN 0 ELSE 1 END) AS invalid FROM requests GROUP BY service ORDER BY invalid DESC, service;',
+    hints:['Сервисы с плохими данными должны остаться в отчёте.','Считай пропуски прямо внутри агрегата.','CASE WHEN status BETWEEN 100 AND 599 THEN 0 ELSE 1 END учитывает NULL.','Просуммируй выражение по сервису и задай оба ключа сортировки.']
   }
 ];
 

@@ -21,3 +21,19 @@
 .workshop-lesson label{display:flex;align-items:center;gap:8px;padding-block:4px}
 .workshop-lesson [role=status]{margin:10px 0 0}
 @media(max-width:760px){.workshop-layout{grid-template-columns:minmax(0,1fr)}}
+
+.incident-cards,.incident-layout{display:grid;gap:16px;margin-bottom:16px}
+.incident-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.incident-layout{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.incident-card{padding:20px}
+.incident-card h2{display:flex;align-items:center;gap:8px}
+.incident-card .course-meta{margin:10px 0 6px}
+.incident-card ol{padding-left:20px;line-height:1.7}
+.incident-evidence{display:flex;flex-wrap:wrap;gap:8px}
+.incident-evidence [aria-pressed=true]{background:var(--soft);border-color:var(--accent)}
+.incident-card fieldset{border:0;margin:0 0 12px;padding:0;min-width:0}
+.incident-card legend{font-size:1.2rem;font-weight:700;margin-bottom:8px}
+.incident-card label{display:flex;align-items:baseline;gap:8px;padding:8px 0}
+.incident-card [role=status]{color:var(--accent)}
+.incident-link{margin:12px 0 0}
+@media(max-width:760px){.incident-layout{grid-template-columns:1fr}}

@@ -201,7 +201,7 @@ components:
         email: {type: string, format: email}
     Task:
       type: string
-      enum: [filter, group, threshold]
+      enum: [filter, group, threshold, rate, slowest, coverage]
     Attempt:
       type: object
       properties:

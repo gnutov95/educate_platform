@@ -5,12 +5,14 @@ import {lessons, orders} from './content.js';
 import {workshops} from './workshops.js';
 import {curriculum} from './curriculum.js';
 import {Workshop, WorkshopCards, workshopProgressKey} from './Workshop.jsx';
+import {Incident, IncidentCatalog} from './Incidents.jsx';
+import {incidents} from './incidents.js';
 import './style.css';
 
 const SqlEditor = lazy(()=>import('./SqlEditor.jsx'));
 const navigation = [
   ['dashboard','Обзор',LayoutDashboard],['map','Карта обучения',Map],
-  ['catalog','Каталог курсов',BookOpen],['practice','Практика',Terminal],['profile','Мой прогресс',Activity]
+  ['catalog','Каталог курсов',BookOpen],['practice','Практика',Terminal],['incidents','Инциденты',FlaskConical],['profile','Мой прогресс',Activity]
 ];
 const localProgress = () => {
   try { return JSON.parse(localStorage.getItem('satl-progress')) || {completed:[],history:[]}; }
@@ -20,6 +22,8 @@ const readPage = () => {
   const [page, task] = location.hash.slice(1).split('/');
   const workshop=workshops.find(module=>module.id===task);
   if (page==='workshop' && !workshop) return {page:'catalog'};
+  const incident=incidents.find(item=>item.id===task);
+  if (page==='incident') return incident ? {page,incident} : {page:'incidents'};
   return {workshop,page:navigation.some(([id])=>id===page) || ['lesson','workshop'].includes(page) ? page : 'dashboard', task:lessons.find(lesson=>lesson.id===task) || lessons[0]};
 };
 async function api(path, body) {
@@ -57,7 +61,7 @@ function CourseCard({completed}) {
     <div className="course-icon"><Database size={24}/></div>
     <div className="course-body"><span className="course-meta">Junior · Наблюдаемость</span>
     <h3>SQL для диагностики сервисов</h3><p>От отдельных HTTP-ошибок до сводки для дежурного инженера.</p></div>
-    <div className="course-footer"><span><BookOpen size={16}/> 3 лекции</span><span><Code2 size={16}/> 3 практики</span><a href={'#lesson/'+(lessons.find(l=>!completed.includes(l.id)) || lessons[0]).id}>Открыть курс</a></div>
+    <div className="course-footer"><span><BookOpen size={16}/> {lessons.length} лекций</span><span><Code2 size={16}/> {lessons.length} практик</span><a href={'#lesson/'+(lessons.find(l=>!completed.includes(l.id)) || lessons[0]).id}>Открыть курс</a></div>
   </article>;
 }
 
@@ -78,10 +82,10 @@ function Dashboard({completed, history, workshopCompleted}) {
       </div>
     </section>
     <section className="metrics" aria-label="Статистика">
-      {[[Database,completed.length+'/3','Навыки SQL'],[FlaskConical,history.length,'Последние попытки'],[Activity,workshopCompleted.length+'/'+beginner.length,'Тесты Beginner']].map(([Icon,value,label])=><div className="card metric" key={label}><span className="metric-icon"><Icon size={20}/></span><div><strong>{value}</strong><span>{label}</span></div></div>)}
+      {[[Database,completed.length+'/'+lessons.length,'Навыки SQL'],[FlaskConical,history.length,'Последние попытки'],[Activity,workshopCompleted.length+'/'+beginner.length,'Тесты Beginner']].map(([Icon,value,label])=><div className="card metric" key={label}><span className="metric-icon"><Icon size={20}/></span><div><strong>{value}</strong><span>{label}</span></div></div>)}
     </section>
     <div className="dashboard-grid">
-      <section><h2>Практика SQL</h2><CourseCard completed={completed}/></section>
+      <section><h2>Практика SQL</h2><CourseCard completed={completed}/><p className="incident-link"><a href="#incidents">Разобрать инцидент на дежурстве</a></p></section>
       <section><h2>Твой маршрут</h2><div className="card route">{lessons.map(lesson=><a href={'#lesson/'+lesson.id} key={lesson.id}><span className={completed.includes(lesson.id)?'done':''}>{completed.includes(lesson.id)?<Check size={15}/>:<Code2 size={15}/>}</span><div><strong>{lesson.title}</strong><small>{lesson.skill}</small></div><ChevronRight size={16}/></a>)}</div></section>
     </div>
   </>;
@@ -93,7 +97,7 @@ function LearningMap({completed, workshopCompleted}) {
     <div className="plan card"><h2>Интенсив</h2><div className="tabs">{[3,6,12].map(months=><button type="button" key={months} aria-pressed={plan===months} onClick={()=>setPlan(months)}>{months} мес.</button>)}</div><p>{({3:'20–25 ч/нед. · основы и один проект',6:'12–16 ч/нед. · полный маршрут с повторением и разбором инцидентов',12:'7–10 ч/нед. · специализация и портфолио'})[plan]}</p></div>
     <div className="level-list">{curriculum.map(({level,goal,modules})=><section className="card level" key={level}>
       <h2>{level}</h2><p>{goal}</p>
-      {level==='Junior' && <p><a href="#lesson/filter">SQL для диагностики сервисов</a> · {completed.length}/3 навыка</p>}
+      {level==='Junior' && <p><a href="#lesson/filter">SQL для диагностики сервисов</a> · {completed.length}/{lessons.length} навыков</p>}
       <details open={level==='Beginner'}>
         <summary>Программа уровня</summary>
         <ul>{modules.map(([title,id])=><li key={title}>
@@ -114,7 +118,7 @@ function Lecture({lesson,completed}) {
     <h1>{lesson.title}</h1><p className="lead">{lesson.summary}</p>
     <div className="lesson-layout"><LessonNavigation lesson={lesson} completed={completed}/><article className="card lecture">
       <div className="lecture-meta"><Timer size={17}/> {lesson.duration} мин <span>·</span> {lesson.skill}</div>
-      {lesson.sections.map(([heading,body],index)=><section key={heading}><h2>{heading}</h2><p>{body}</p>{index===1 && <><div className="flow" aria-label="Логический порядок операций SQL">{['FROM','WHERE','GROUP BY','HAVING','SELECT','ORDER BY'].map(step=><code key={step}>{step}</code>)}</div><p className="muted">Логический порядок обработки. Оптимизатор базы может выбрать другой порядок физических операций.</p></>}</section>)}
+      {lesson.sections.map(([heading,body],index)=><section key={heading}><h2>{heading}</h2><p>{body}</p>{index===1 && lessons.indexOf(lesson)<3 && <><div className="flow" aria-label="Логический порядок операций SQL">{['FROM','WHERE','GROUP BY','HAVING','SELECT','ORDER BY'].map(step=><code key={step}>{step}</code>)}</div><p className="muted">Логический порядок обработки. Оптимизатор базы может выбрать другой порядок физических операций.</p></>}</section>)}
       <h2>Разбор запроса</h2><pre>{lesson.example}</pre>
       <p><a href="https://www.postgresql.org/docs/current/queries-table-expressions.html">Документация PostgreSQL по табличным выражениям</a></p>
       <a className="button primary" href={'#practice/'+lesson.id}>Перейти к практике</a>
@@ -133,6 +137,7 @@ function Results({result}) {
 }
 
 function Practice({lesson,theme,mode,user,record,onServerProgress}) {
+  const hints = lesson.hints.length===4 ? [...lesson.hints,lesson.solution] : lesson.hints;
   const draftKey = 'satl-draft-'+(user?.email || 'guest')+'-'+lesson.id;
   const [source,setSource]=useState(()=>localStorage.getItem(draftKey) ?? lesson.starter);
   const [hintCount,setHintCount]=useState(0);
@@ -177,7 +182,7 @@ function Practice({lesson,theme,mode,user,record,onServerProgress}) {
     <div className="practice-grid"><section className="card instructions"><h2>{lesson.title}</h2><p>{lesson.task}</p>
     <details><summary>Исходные данные requests</summary><div className="table-wrap"><table><thead><tr>{['id','service','status','duration_ms'].map(column=><th key={column}>{column}</th>)}</tr></thead><tbody>{orders.map(row=><tr key={row[0]}>{row.map((cell,i)=><td key={i}>{cell}</td>)}</tr>)}</tbody></table></div></details>
     <h3><CircleHelp size={19}/> Подсказки</h3>
-    <ol>{lesson.hints.slice(0,hintCount).map((hint,i)=><li key={hint}>{i===4?<code>{hint}</code>:hint}</li>)}</ol>
+    <ol>{hints.slice(0,hintCount).map((hint,i)=><li key={hint}>{i===4?<code>{hint}</code>:hint}</li>)}</ol>
     {hintCount<5 && <button className="button outline" onClick={()=>setHintCount(count=>count+1)}>Открыть подсказку {hintCount+1}/5</button>}
     </section>
     <section className="card editor"><header><Code2 size={17}/> solution.sql <small>SQLite</small></header><Suspense fallback={<p className="editor-loading" role="status">Загрузка редактора…</p>}><SqlEditor source={source} save={save} theme={theme} running={running}/></Suspense>
@@ -213,7 +218,7 @@ function Profile({mode,user,progress,onAuth}) {
       {message && <p className="failure" role="alert">{message}</p>}
     </section>}
     {mode==='static' && <p className="lead">Прогресс сохраняется в этом браузере.</p>}
-    <section className="card progress"><h2>Освоено навыков · {progress.completed.length}/3</h2><progress value={progress.completed.length} max={3}/><ul>{lessons.map(lesson=><li key={lesson.id}>{progress.completed.includes(lesson.id)?<Check size={18}/>:<Code2 size={18}/>} <a href={'#lesson/'+lesson.id}>{lesson.skill}</a></li>)}</ul></section>
+    <section className="card progress"><h2>Освоено навыков · {progress.completed.length}/{lessons.length}</h2><progress value={progress.completed.length} max={lessons.length}/><ul>{lessons.map(lesson=><li key={lesson.id}>{progress.completed.includes(lesson.id)?<Check size={18}/>:<Code2 size={18}/>} <a href={'#lesson/'+lesson.id}>{lesson.skill}</a></li>)}</ul></section>
     <section className="card progress"><h2>История попыток</h2>{progress.history.length ? progress.history.map((entry,i)=><details key={entry.time+'-'+i}><summary>{lessons.find(l=>l.id===entry.task)?.title} · {entry.passed?'Зачёт':'Не зачтено'} · {new Date(entry.time).toLocaleString('ru')}</summary><pre>{entry.source}</pre></details>):<p>После первой проверки здесь появится решение и его результат.</p>}</section>
   </>;
 }
@@ -267,16 +272,18 @@ function App() {
     dashboard:<Dashboard {...progress} workshopCompleted={workshopCompleted}/>,
     map:<LearningMap completed={progress.completed} workshopCompleted={workshopCompleted}/>,
     catalog:<><h1>Каталог курсов</h1><p className="lead">Лекции и практические задания по DevOps.</p><div className="catalog"><WorkshopCards completed={workshopCompleted}/><CourseCard completed={progress.completed}/></div></>,
+    incidents:<IncidentCatalog/>,
+    incident:route.incident && <Incident key={route.incident.id} item={route.incident}/>,
     workshop:route.workshop && <Workshop key={route.workshop.id} module={route.workshop} onQuizPassed={recordWorkshop}/>,
     lesson:route.task && <Lecture lesson={route.task} completed={progress.completed}/>,
     practice:route.task && <Practice key={(user?.email || 'guest')+':'+route.task.id} lesson={route.task} theme={theme} mode={mode} user={user} record={record} onServerProgress={refresh}/>,
     profile:<Profile mode={mode} user={user} progress={progress} onAuth={setUser}/>
   };
-  const sectionName=route.page==='lesson'?'Лекция':route.page==='workshop'?'Модуль':navigation.find(([id])=>id===route.page)?.[1];
+  const sectionName=route.page==='lesson'?'Лекция':route.page==='workshop'?'Модуль':route.page==='incident'?'Инциденты':navigation.find(([id])=>id===route.page)?.[1];
   return <div className="shell"><a className="skip" href="#main-content" onClick={event=>{event.preventDefault();document.querySelector('main').focus();}}>К содержанию</a>
     <aside className={'sidebar'+(open?' sidebar-open':'')}>
       <a className="brand" href="#dashboard"><span><Terminal size={23}/></span><strong>Satl Academy</strong></a>
-      <nav aria-label="Основная навигация">{navigation.map(([id,label,Icon])=><a key={id} aria-current={route.page===id || (id==='catalog' && ['lesson','workshop'].includes(route.page))?'page':undefined} href={'#'+id}><Icon size={19}/>{label}</a>)}</nav>
+      <nav aria-label="Основная навигация">{navigation.map(([id,label,Icon])=><a key={id} aria-current={route.page===id || (id==='incidents' && route.page==='incident') || (id==='catalog' && ['lesson','workshop'].includes(route.page))?'page':undefined} href={'#'+id}><Icon size={19}/>{label}</a>)}</nav>
       <a className="repo" href="https://github.com/gnutov95/educate_platform"><GitFork size={18}/> Репозиторий</a>
     </aside>
     <div className="main-column"><header className="topbar"><button className="icon menu" aria-expanded={open} aria-label="Меню" onClick={()=>setOpen(!open)}><Menu size={21}/></button><div><GraduationCap size={19}/><span>Обучение</span><ChevronRight size={15}/><strong>{sectionName}</strong></div><button className="icon theme" aria-label={theme==='dark'?'Светлая тема':'Тёмная тема'} onClick={()=>setTheme(theme==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={20}/>:<Moon size={20}/>}</button><a className="icon profile" href="#profile" aria-label="Мой профиль"><UserRound size={19}/></a></header>

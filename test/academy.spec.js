@@ -15,7 +15,7 @@ test('mobile study flow and persisted SQL result', async ({page})=>{
   await page.getByRole('button',{name:'Тёмная тема'}).click();
   await page.getByRole('link',{name:'Мой профиль'}).click();
   await page.reload();
-  await expect(page.getByRole('heading',{name:'Освоено навыков · 1/3'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Освоено навыков · 1/6'})).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
 });
 
@@ -31,7 +31,7 @@ test('account progress is saved by the application server', async ({page})=>{
   await page.getByRole('button',{name:'Проверить'}).click();
   await expect(page.getByRole('heading',{name:'Задание зачтено'})).toBeVisible({timeout:10000});
   await page.goto('/#profile');
-  await expect(page.getByRole('heading',{name:'Освоено навыков · 1/3'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Освоено навыков · 1/6'})).toBeVisible();
 });
 
 test('beginner module quiz, lab download and local progress', async ({page})=>{
@@ -56,3 +56,50 @@ test('beginner module quiz, lab download and local progress', async ({page})=>{
   await page.reload();
   await expect(linux.getByText('Тест зачтён')).toBeVisible();
 });
+
+test('incident requires evidence and recovery verification before recording completion', async ({page})=>{
+  await page.goto('/#incident/queue');
+  const submit=page.getByRole('button',{name:'Проверить решение'});
+  await page.getByRole('radio',{name:'Производитель и воркер используют разные очереди'}).check();
+  await submit.click();
+  await expect(page.getByRole('status')).toContainText('нужны дополнительные наблюдения');
+  await page.getByRole('button',{name:'Очереди',exact:true}).click();
+  await page.getByRole('button',{name:'Конфигурация релиза'}).click();
+  await page.getByRole('radio',{name:'Воркеры перегружены'}).check();
+  await submit.click();
+  await expect(page.getByRole('status')).toContainText('этому противоречат');
+  await page.getByRole('radio',{name:'Производитель и воркер используют разные очереди'}).check();
+  await submit.click();
+  await page.getByRole('radio',{name:'Вернуть воркерам подписку на orders.v2'}).check();
+  await submit.click();
+  await page.getByRole('radio',{name:'Провести тестовый заказ до completed и проверить снижение backlog'}).check();
+  await submit.click();
+  await expect(page.getByRole('heading',{name:'Инцидент закрыт'})).toBeVisible();
+  await page.getByRole('link',{name:'Все инциденты'}).click();
+  await expect(page.getByText('Расследование завершено')).toBeVisible();
+});
+
+for (const scenario of [
+  {id:'gateway', clues:['Ошибки Nginx','Проверка приложения'], decisions:[
+    'Прокси продолжает обращаться к старому порту',
+    'Переключить upstream на 8081, проверить nginx -t и перечитать конфигурацию',
+    'Запросить /catalog через gateway и сопоставить долю 502 до и после'
+  ]},
+  {id:'disk', clues:['Раздел','Открытые файлы'], decisions:[
+    'Удалённый файл остаётся открытым агентом',
+    'Переоткрыть журнал агента штатным способом по runbook',
+    'Проверить, что блоки освободились и новая запись появилась в журнале'
+  ]}
+]) {
+  test('complete incident '+scenario.id, async ({page})=>{
+    await page.goto('/#incident/'+scenario.id);
+    for (const clue of scenario.clues) await page.getByRole('button',{name:clue,exact:true}).click();
+    for (const decision of scenario.decisions) {
+      await page.getByRole('radio',{name:decision,exact:true}).check();
+      await page.getByRole('button',{name:'Проверить решение'}).click();
+    }
+    await expect(page.getByRole('heading',{name:'Инцидент закрыт'})).toBeVisible();
+    await page.getByRole('button',{name:'Пройти заново'}).click();
+    await expect(page.getByRole('group',{name:'Определи причину'})).toBeVisible();
+  });
+}
