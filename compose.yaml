@@ -1,0 +1,15 @@
+services:
+  academy:
+    build: .
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - academy-data:/app/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 100
+    mem_limit: 512m
+    cpus: 2
+volumes:
+  academy-data:
