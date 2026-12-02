@@ -4,7 +4,8 @@ test('mobile study flow and persisted SQL result', async ({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
   await expect(page.getByRole('heading',{name:'DevOps начинается с практики.'})).toBeVisible();
-  await page.getByRole('link',{name:'Начать обучение'}).click();
+  await expect(page.getByRole('link',{name:'Начать обучение'})).toHaveAttribute('href','#workshop/delivery');
+  await page.getByRole('link',{name:'Открыть курс'}).click();
   await page.getByRole('link',{name:'Перейти к практике'}).click();
   await page.getByRole('button',{name:'Проверить'}).click();
   await expect(page.getByRole('heading',{name:'Нужна доработка'})).toBeVisible({timeout:10000});

@@ -14,6 +14,8 @@ case $action in
     mkdir -- "$workspace"
     cd -- "$workspace"
     git init --quiet -b main
+    git config core.hooksPath /dev/null
+    git config commit.gpgSign false
     git config user.name 'Satl Academy Learner'
     git config user.email 'learner@example.test'
     printf 'timeout_seconds=1\nretries=2\n' > service.conf

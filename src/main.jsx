@@ -61,8 +61,12 @@ function CourseCard({completed}) {
   </article>;
 }
 
-function Dashboard({completed, history}) {
+function Dashboard({completed, history, workshopCompleted}) {
   const next = lessons.find(l=>!completed.includes(l.id)) || lessons[0];
+  const beginner=curriculum[0].modules;
+  const nextWorkshop=beginner.find(([,id])=>id && !workshopCompleted.includes(id));
+  const nextHref=nextWorkshop && (workshopCompleted.length || !history.length) ? '#workshop/'+nextWorkshop[1] : '#lesson/'+next.id;
+  const hasProgress=workshopCompleted.length || history.length;
   return <>
     <section className="hero">
       <InfrastructureArt/>
@@ -70,14 +74,14 @@ function Dashboard({completed, history}) {
         <span className="hero-kicker"><Terminal size={17}/> Satl Academy</span>
         <h1>DevOps начинается<br/>с практики.</h1>
         <p>Разбирайся в работе сервисов, исследуй ошибки и подтверждай навыки на реальных инструментах.</p>
-        <div className="hero-actions"><a className="button white" href={'#lesson/'+next.id}>{completed.length ? 'Продолжить обучение' : 'Начать обучение'}</a><a className="button ghost" href="#map">Карта обучения</a></div>
+        <div className="hero-actions"><a className="button white" href={nextHref}>{hasProgress ? 'Продолжить обучение' : 'Начать обучение'}</a><a className="button ghost" href="#map">Карта обучения</a></div>
       </div>
     </section>
     <section className="metrics" aria-label="Статистика">
-      {[[Database,completed.length+'/3','Навыки SQL'],[FlaskConical,history.length,'Последние попытки'],[Activity,Math.round(completed.length/3*100)+'%','Модуль завершён']].map(([Icon,value,label])=><div className="card metric" key={label}><span className="metric-icon"><Icon size={20}/></span><div><strong>{value}</strong><span>{label}</span></div></div>)}
+      {[[Database,completed.length+'/3','Навыки SQL'],[FlaskConical,history.length,'Последние попытки'],[Activity,workshopCompleted.length+'/'+beginner.length,'Тесты Beginner']].map(([Icon,value,label])=><div className="card metric" key={label}><span className="metric-icon"><Icon size={20}/></span><div><strong>{value}</strong><span>{label}</span></div></div>)}
     </section>
     <div className="dashboard-grid">
-      <section><h2>Продолжить обучение</h2><CourseCard completed={completed}/></section>
+      <section><h2>Практика SQL</h2><CourseCard completed={completed}/></section>
       <section><h2>Твой маршрут</h2><div className="card route">{lessons.map(lesson=><a href={'#lesson/'+lesson.id} key={lesson.id}><span className={completed.includes(lesson.id)?'done':''}>{completed.includes(lesson.id)?<Check size={15}/>:<Code2 size={15}/>}</span><div><strong>{lesson.title}</strong><small>{lesson.skill}</small></div><ChevronRight size={16}/></a>)}</div></section>
     </div>
   </>;
@@ -260,7 +264,7 @@ function App() {
   }
   const progress = user ? serverProgress || {completed:[],history:[]} : guest;
   const sections={
-    dashboard:<Dashboard {...progress}/>,
+    dashboard:<Dashboard {...progress} workshopCompleted={workshopCompleted}/>,
     map:<LearningMap completed={progress.completed} workshopCompleted={workshopCompleted}/>,
     catalog:<><h1>Каталог курсов</h1><p className="lead">Лекции и практические задания по DevOps.</p><div className="catalog"><WorkshopCards completed={workshopCompleted}/><CourseCard completed={progress.completed}/></div></>,
     workshop:route.workshop && <Workshop key={route.workshop.id} module={route.workshop} onQuizPassed={recordWorkshop}/>,

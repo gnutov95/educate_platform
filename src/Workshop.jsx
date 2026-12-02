@@ -38,7 +38,7 @@ export function Workshop({module, onQuizPassed}) {
         </article>)}
         <section className="card lecture workshop-lesson">
           <h2>Локальная лаборатория</h2><p>{module.lab.task}</p>
-          <p>Понадобится Linux или WSL с Bash{module.id==='git'?', Git 2.28+':module.id==='python'?', Python 3':''} и стандартными GNU-утилитами. Сохрани файл рядом с будущей рабочей папкой.</p>
+          <p>Понадобится Linux или WSL с Bash{module.tools && ', '+module.tools} и стандартными GNU-утилитами. Сохрани файл рядом с будущей рабочей папкой.</p>
           <a className="button outline" href={import.meta.env.BASE_URL+'labs/'+script} download={script}>Скачать {script}</a>
           <h3>Подготовка</h3><pre>{'bash '+script+' setup '+workspace+'\ncd '+workspace}</pre>
           <p>Выполни задание в созданной папке. Чтобы начать заново, передай команде setup имя новой папки.</p>
