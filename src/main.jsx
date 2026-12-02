@@ -19,12 +19,12 @@ const localProgress = () => {
   catch { return {completed:[],history:[]}; }
 };
 const readPage = () => {
-  const [page, task] = location.hash.slice(1).split('/');
+  const [page, task, panel] = location.hash.slice(1).split('/');
   const workshop=workshops.find(module=>module.id===task);
   if (page==='workshop' && !workshop) return {page:'catalog'};
   const incident=incidents.find(item=>item.id===task);
   if (page==='incident') return incident ? {page,incident} : {page:'incidents'};
-  return {workshop,page:navigation.some(([id])=>id===page) || ['lesson','workshop'].includes(page) ? page : 'dashboard', task:lessons.find(lesson=>lesson.id===task) || lessons[0]};
+  return {workshop,panel,page:navigation.some(([id])=>id===page) || ['lesson','workshop'].includes(page) ? page : 'dashboard', task:lessons.find(lesson=>lesson.id===task) || lessons[0]};
 };
 async function api(path, body) {
   const response = await fetch('./api/'+path, body === undefined ? undefined : {
@@ -36,24 +36,14 @@ async function api(path, body) {
   return data;
 }
 
-function InfrastructureArt() {
-  return <svg className="infra" viewBox="0 0 450 250" fill="none" aria-hidden="true">
-    <defs>
-      <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" stroke="#bec8ff" strokeOpacity=".16"/></pattern>
-      <linearGradient id="edge" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stopColor="#dbe4ff"/><stop offset="1" stopColor="#9983ff"/></linearGradient>
-    </defs>
-    <path d="M0 0H450V250H0z" fill="url(#grid)"/>
-    <g stroke="#aab1ff" strokeWidth="1.6" strokeDasharray="5 6"><path d="M75 132l124 70 132-74M187 66l118-4 66 49-6 83M121 61l35 22m104 34 72-39"/></g>
-    <g stroke="url(#edge)" strokeWidth="1.5" strokeLinejoin="round">
-      <path d="M139 96l86-48 92 50-89 50z" fill="#8d84fa"/><path d="M139 96v54l89 52v-54z" fill="#5452c7"/><path d="M228 148l89-50v55l-89 49z" fill="#373394"/>
-      <path d="M139 116l89 51 89-49m-178 16 89 51 89-49" opacity=".65"/>
-      <path d="M188 96l36-20 37 20-36 21z" fill="#343181"/><path d="m212 95 8 5 12-8m5 9 7-4" stroke="#bdfde4" strokeWidth="2"/>
-      <path d="m66 116 25-14 28 15-26 15z" fill="#9a8fff"/><path d="M66 116v20l27 15v-19zm27 16 26-15v19l-26 15z" fill="#5650be"/>
-      <path d="m349 140 24-14 28 15-26 15z" fill="#9a8fff"/><path d="M349 140v20l26 15v-19zm26 16 26-15v19l-26 15z" fill="#5650be"/>
-      <path d="m287 47 21-12 23 13-22 12z" fill="#b0a8ff"/><path d="M287 47v14l22 13V60zm22 13 22-12v14l-22 12z" fill="#5650be"/>
-    </g>
-    <g fill="#bafce6"><circle cx="120" cy="62" r="3"/><circle cx="364" cy="194" r="3"/><circle cx="262" cy="158" r="2"/><circle cx="270" cy="153" r="2"/><circle cx="278" cy="149" r="2"/></g>
-  </svg>;
+function Mascot() {
+  const [taps,setTaps]=useState(0);
+  return <div className="hero-mascot">
+    <button type="button" aria-label="Постучать по корпусу робота" onClick={()=>setTaps(count=>Math.min(3,count+1))}>
+      <img src={import.meta.env.BASE_URL+'art/mascot.webp'} alt="" width="768" height="512" fetchPriority="high"/>
+    </button>
+    {taps===3 && <p className="mascot-toast" role="status">Пасхалка! Диагноз робота: кабель принял форму продакшена.</p>}
+  </div>;
 }
 
 function CourseCard({completed}) {
@@ -73,7 +63,7 @@ function Dashboard({completed, history, workshopCompleted}) {
   const hasProgress=workshopCompleted.length || history.length;
   return <>
     <section className="hero">
-      <InfrastructureArt/>
+      <Mascot/>
       <div className="hero-content">
         <span className="hero-kicker"><Terminal size={17}/> Satl Academy</span>
         <h1>DevOps начинается<br/>с практики.</h1>
@@ -114,6 +104,7 @@ function LessonNavigation({lesson, completed}) {
 }
 
 function Lecture({lesson,completed}) {
+  const index=lessons.indexOf(lesson);
   return <><a className="back" href="#catalog">Каталог / SQL для диагностики</a>
     <h1>{lesson.title}</h1><p className="lead">{lesson.summary}</p>
     <div className="lesson-layout"><LessonNavigation lesson={lesson} completed={completed}/><article className="card lecture">
@@ -121,7 +112,11 @@ function Lecture({lesson,completed}) {
       {lesson.sections.map(([heading,body],index)=><section key={heading}><h2>{heading}</h2><p>{body}</p>{index===1 && lessons.indexOf(lesson)<3 && <><div className="flow" aria-label="Логический порядок операций SQL">{['FROM','WHERE','GROUP BY','HAVING','SELECT','ORDER BY'].map(step=><code key={step}>{step}</code>)}</div><p className="muted">Логический порядок обработки. Оптимизатор базы может выбрать другой порядок физических операций.</p></>}</section>)}
       <h2>Разбор запроса</h2><pre>{lesson.example}</pre>
       <p><a href="https://www.postgresql.org/docs/current/queries-table-expressions.html">Документация PostgreSQL по табличным выражениям</a></p>
-      <a className="button primary" href={'#practice/'+lesson.id}>Перейти к практике</a>
+      <nav className="lesson-pager" aria-label="Переход между лекциями">
+        {index>0 && <a className="button outline" href={'#lesson/'+lessons[index-1].id}>Предыдущая лекция</a>}
+        <a className="button primary" href={'#practice/'+lesson.id}>Перейти к практике</a>
+        {index<lessons.length-1 && <a className="button outline" href={'#lesson/'+lessons[index+1].id}>Следующая лекция</a>}
+      </nav>
     </article></div>
   </>;
 }
@@ -274,7 +269,7 @@ function App() {
     catalog:<><h1>Каталог курсов</h1><p className="lead">Лекции и практические задания по DevOps.</p><div className="catalog"><WorkshopCards completed={workshopCompleted}/><CourseCard completed={progress.completed}/></div></>,
     incidents:<IncidentCatalog/>,
     incident:route.incident && <Incident key={route.incident.id} item={route.incident}/>,
-    workshop:route.workshop && <Workshop key={route.workshop.id} module={route.workshop} onQuizPassed={recordWorkshop}/>,
+    workshop:route.workshop && <Workshop key={route.workshop.id} module={route.workshop} panel={route.panel} onQuizPassed={recordWorkshop}/>,
     lesson:route.task && <Lecture lesson={route.task} completed={progress.completed}/>,
     practice:route.task && <Practice key={(user?.email || 'guest')+':'+route.task.id} lesson={route.task} theme={theme} mode={mode} user={user} record={record} onServerProgress={refresh}/>,
     profile:<Profile mode={mode} user={user} progress={progress} onAuth={setUser}/>

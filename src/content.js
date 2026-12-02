@@ -91,6 +91,62 @@ export const lessons = [
     starter:'SELECT service, COUNT(*) AS seen, 0 AS invalid FROM requests GROUP BY service ORDER BY service;',
     solution:'SELECT service, COUNT(*) AS seen, SUM(CASE WHEN status BETWEEN 100 AND 599 THEN 0 ELSE 1 END) AS invalid FROM requests GROUP BY service ORDER BY invalid DESC, service;',
     hints:['Сервисы с плохими данными должны остаться в отчёте.','Считай пропуски прямо внутри агрегата.','CASE WHEN status BETWEEN 100 AND 599 THEN 0 ELSE 1 END учитывает NULL.','Просуммируй выражение по сервису и задай оба ключа сортировки.']
+  },
+  {
+    id:'histogram', title:'Карта HTTP-ответов', skill:'Распределение по классам', duration:17,
+    summary:'Построй компактную сводку, которая отличает ошибки клиента, сервера и сбои измерения.',
+    sections:[
+      ['Симптом','После релиза дашборд показывает резкий рост общего числа ошибок. Прежде чем разбирать backend, раздели 4xx и 5xx. Рост 4xx может быть следствием изменения клиента, а 5xx указывает на сбой на стороне сервиса или шлюза. Обе категории требуют проверки контекста.'],
+      ['Классификация','CASE присваивает каждой строке один класс. В этой задаче допустимые коды от 100 до 599 группируются по сотням, а неизвестные коды образуют класс invalid. Условие BETWEEN исключает NULL, который приходит в ELSE. Округление или преобразование NULL в ноль изменило бы смысл отчёта.'],
+      ['Проверка полноты','Сумма всех групп должна совпасть с числом строк. Это простой инвариант для отчёта. В реальном инциденте сравни распределение до и после релиза на одном интервале и в одном срезе трафика. Иначе рост объёма может выглядеть как регрессия.']
+    ],
+    example:"SELECT CASE WHEN status BETWEEN 400 AND 499 THEN '4xx' ELSE 'other' END AS bucket FROM requests;",
+    task:'Для всего журнала верни bucket и total. Классы: 1xx, 2xx, 3xx, 4xx, 5xx и invalid для NULL и значений вне 100–599. Выводи существующие классы по bucket.',
+    starter:'SELECT status AS bucket, COUNT(*) AS total FROM requests GROUP BY status ORDER BY bucket;',
+    solution:"SELECT CASE WHEN status BETWEEN 100 AND 599 THEN (status / 100) || 'xx' ELSE 'invalid' END AS bucket, COUNT(*) AS total FROM requests GROUP BY bucket ORDER BY bucket;",
+    hints:['Сначала присвой каждой строке текстовый класс.','Проверь границы допустимых кодов.','В SQLite status / 100 для целых даёт номер сотни.','Группируй результат выражения CASE.']
+  },
+  {
+    id:'latency-budget', title:'Бюджет задержки', skill:'Независимые условия', duration:19,
+    summary:'Найди запросы, нарушившие цель по времени, даже если HTTP-статус успешен.',
+    sections:[
+      ['Быстрый сбой и медленный успех','Клиенту может быть плохо при 200, если ответ пришёл после его дедлайна. И наоборот, ошибка 503 иногда возвращается мгновенно. Сводка по задержкам отвечает на отдельный вопрос: сколько запросов вышли за согласованную границу времени.'],
+      ['Граница нарушения','В этом задании бюджет — не более 500 мс. Запрос ровно в 500 мс входит в бюджет, поэтому используй строгое сравнение. Зафиксируй единицу измерения и включённость границы в контракте метрики. Ошибка на 500 мс может менять результат отчёта даже при малом трафике.'],
+      ['Нулевые группы','Если сначала применить WHERE duration_ms > 500, сервисы без нарушений исчезнут. Для отчёта с полным перечнем наблюдавшихся сервисов используй SUM по условию. Отсутствие строк на входе по-прежнему требует отдельного источника наличия сервиса.']
+    ],
+    example:'SELECT service, SUM(CASE WHEN duration_ms > 100 THEN 1 ELSE 0 END) AS over_100 FROM requests GROUP BY service;',
+    task:'Верни service и breached для каждого наблюдавшегося сервиса. breached — число запросов строго дольше 500 мс. Сортируй по breached убыв., затем service возр.',
+    starter:'SELECT service, COUNT(*) AS breached FROM requests GROUP BY service ORDER BY service;',
+    solution:'SELECT service, SUM(CASE WHEN duration_ms > 500 THEN 1 ELSE 0 END) AS breached FROM requests GROUP BY service ORDER BY breached DESC, service;',
+    hints:['Проверь разницу между > и >=.','HTTP-статус в этом отчёте не нужен.','Оставь все сервисы через условие внутри SUM.','Сортировка сначала по числу нарушений, затем по имени.']
+  },
+  {
+    id:'error-pairs', title:'Две ошибки подряд', skill:'Соседние строки с LAG', duration:24,
+    summary:'Найди повторяющийся сбой, учитывая успешные ответы между ошибками.',
+    sections:[
+      ['Не путай серию и объём','Две ошибки за час могут прийти подряд или быть разделены десятками успехов. Для коротких серий важно видеть соседство в той же последовательности. В учебных данных порядок задан id, в продакшене используй время с однозначным дополнительным ключом.'],
+      ['Сначала окно, потом фильтр','LAG(status) берёт статус предыдущей строки внутри сервиса. Если до окна удалить успешные ответы, любые две ошибки покажутся соседними. Окно должно видеть полный журнал. Фильтруй обе стороны пары во внешнем запросе.'],
+      ['Первая строка и длинная серия','У первой строки предыдущего значения нет. Для серии из трёх сбоев задача возвращает две пары, потому что у второй и третьей строк есть предшествующая ошибка. Это отчёт о соседних ошибках, а подсчёт целых серий потребовал бы выделить их границы.']
+    ],
+    example:'SELECT service, id, LAG(status) OVER (PARTITION BY service ORDER BY id) AS previous_status FROM requests;',
+    task:'Верни service и id для запросов 5xx, которым непосредственно предшествует другой 5xx того же сервиса при порядке по id. Сортируй по service, затем id.',
+    starter:'SELECT service, id FROM requests WHERE status BETWEEN 500 AND 599 ORDER BY service, id;',
+    solution:'WITH neighbors AS (SELECT service, id, status, LAG(status) OVER (PARTITION BY service ORDER BY id) AS previous_status FROM requests) SELECT service, id FROM neighbors WHERE status BETWEEN 500 AND 599 AND previous_status BETWEEN 500 AND 599 ORDER BY service, id;',
+    hints:['Не убирай успешные запросы до вычисления соседей.','Нужен предыдущий статус внутри того же сервиса.','Используй LAG(status) OVER (PARTITION BY service ORDER BY id).','Во внешней выборке проверь оба статуса.']
+  },
+  {
+    id:'latency-baseline', title:'Сервис против общего фона', skill:'CTE и относительный порог', duration:21,
+    summary:'Сравни задержку сервиса с общей средней, чтобы выбрать следующий объект расследования.',
+    sections:[
+      ['Два уровня агрегации','Общая средняя взвешивает каждый запрос одинаково. Среднее из средних сервисов взвешивает одинаково каждый сервис, даже если число запросов различается. Здесь нужна первая величина. Иначе небольшой медленный сервис может поднять искусственный порог для всех остальных.'],
+      ['CTE как именованный результат','Сначала вычисли AVG(duration_ms) по всему журналу. Для каждого сервиса посчитай своё AVG. Сравни значения до округления и выводи округлённое значение для чтения. Два сервиса с одинаковым отображаемым значением сортируются по имени.'],
+      ['Ограничения средней','Средняя скрывает длинный хвост и мультимодальные задержки. Перед решением об откате посмотри процентили и проверь, одинаковы ли категории запросов в двух выборках. Сводка помогает приоритизировать расследование, а причинность подтверждается дополнительными наблюдениями.']
+    ],
+    example:'WITH baseline AS (SELECT AVG(duration_ms) AS ms FROM requests) SELECT ms FROM baseline;',
+    task:'Верни service и avg_ms (средняя длительность, округлённая до одного знака) для сервисов, чья исходная средняя строго больше средней по всем запросам. Сортируй avg_ms по убыванию, затем service.',
+    starter:'SELECT service, ROUND(AVG(duration_ms), 1) AS avg_ms FROM requests GROUP BY service ORDER BY avg_ms DESC, service;',
+    solution:'WITH baseline AS (SELECT AVG(duration_ms) AS ms FROM requests) SELECT service, ROUND(AVG(duration_ms), 1) AS avg_ms FROM requests GROUP BY service HAVING AVG(duration_ms) > (SELECT ms FROM baseline) ORDER BY avg_ms DESC, service;',
+    hints:['Посчитай общую среднюю по строкам журнала.','Собственная средняя считается отдельно на сервис.','Фильтр для групп задаётся через HAVING.','Сравни AVG с числом из CTE, а ROUND оставь в SELECT.']
   }
 ];
 

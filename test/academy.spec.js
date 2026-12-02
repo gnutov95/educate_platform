@@ -15,7 +15,7 @@ test('mobile study flow and persisted SQL result', async ({page})=>{
   await page.getByRole('button',{name:'Тёмная тема'}).click();
   await page.getByRole('link',{name:'Мой профиль'}).click();
   await page.reload();
-  await expect(page.getByRole('heading',{name:'Освоено навыков · 1/6'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Освоено навыков · 1/10'})).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
 });
 
@@ -31,7 +31,7 @@ test('account progress is saved by the application server', async ({page})=>{
   await page.getByRole('button',{name:'Проверить'}).click();
   await expect(page.getByRole('heading',{name:'Задание зачтено'})).toBeVisible({timeout:10000});
   await page.goto('/#profile');
-  await expect(page.getByRole('heading',{name:'Освоено навыков · 1/6'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Освоено навыков · 1/10'})).toBeVisible();
 });
 
 test('beginner module quiz, lab download and local progress', async ({page})=>{
@@ -39,11 +39,13 @@ test('beginner module quiz, lab download and local progress', async ({page})=>{
   const linux=page.locator('article').filter({has:page.getByRole('heading',{name:'Основы Linux',exact:true})});
   await linux.getByRole('link',{name:'Открыть курс'}).click();
   await expect(page.getByRole('heading',{name:'Основы Linux',exact:true})).toBeVisible();
+  await page.getByRole('link',{name:'Локальная лаборатория',exact:true}).click();
   const download=page.waitForEvent('download');
   await page.getByRole('link',{name:'Скачать linux.sh'}).click();
   expect((await download).suggestedFilename()).toBe('linux.sh');
   await page.getByRole('button',{name:'Открыть подсказку 1/5'}).click();
   await expect(page.getByText('Сравни две INFO-строки.',{exact:false})).toBeVisible();
+  await page.getByRole('link',{name:'Проверка знаний',exact:true}).click();
   await page.getByRole('radio',{name:'640',exact:true}).check();
   await page.getByRole('radio',{name:'Оболочка усечёт файл до чтения'}).check();
   await page.getByRole('radio',{name:'x на каждом родительском каталоге'}).check();
@@ -109,9 +111,35 @@ test('Junior modules are listed under the correct level and expose local labs', 
   const course=page.locator('article').filter({has:page.getByRole('heading',{name:'Docker Compose',exact:true})});
   await expect(course.getByText('Junior · Готовность и сетевые зависимости')).toBeVisible();
   await course.getByRole('link',{name:'Открыть курс'}).click();
+  await page.getByRole('link',{name:'Локальная лаборатория',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Локальная лаборатория'})).toBeVisible();
   const download=page.waitForEvent('download');
   await page.getByRole('link',{name:'Скачать compose.sh'}).click();
   expect((await download).suggestedFilename()).toBe('compose.sh');
   await expect(page.getByText('docker pull busybox:1.37')).toBeVisible();
+});
+
+test('mobile lesson navigation supports deep links, browser back and separate exercises', async ({page})=>{
+  await page.setViewportSize({width:390,height:740});
+  await page.goto('/#workshop/linux/lesson-5');
+  await expect(page.getByRole('heading',{name:'Ссылки, inode и безопасная замена файла'})).toBeVisible();
+  await page.getByRole('link',{name:'Далее',exact:true}).click();
+  await expect(page.getByText('Лекция 6 из 6')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByText('Лекция 5 из 6')).toBeVisible();
+  await page.getByRole('button',{name:'Оглавление курса'}).click();
+  await page.getByRole('link',{name:'Восстановление одного файла',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Восстановление одного файла'})).toBeVisible();
+  await expect(page.getByRole('link',{name:'Скачать linux-drills.sh'})).toBeVisible();
+});
+
+test('mascot reveals an Easter egg after three activations', async ({page})=>{
+  await page.goto('/');
+  const mascot=page.getByRole('button',{name:'Постучать по корпусу робота'});
+  await mascot.focus();
+  await mascot.press('Enter');
+  await mascot.press('Enter');
+  await expect(page.getByText('Пасхалка!',{exact:false})).toHaveCount(0);
+  await mascot.press('Enter');
+  await expect(page.getByRole('status')).toContainText('Пасхалка!');
 });

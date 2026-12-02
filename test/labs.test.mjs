@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdtemp, rm} from 'node:fs/promises';
+import {mkdtemp, rm, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
@@ -32,3 +32,30 @@ test('curriculum exposes all available workshops and keeps unique topics', async
   assert.equal(new Set(topics.map(([title])=>title)).size,41);
   assert.deepEqual(topics.flatMap(([,id])=>id?[id]:[]).sort(),workshops.map(module=>module.id).sort());
 });
+
+for (const module of workshops.filter(item=>item.drills)) {
+  test(module.id+' reaches six lectures and ten independently checked practices', async t=>{
+    assert.equal(module.lessons.length,6);
+    assert.equal(module.drills.length+1,10);
+    for (const drill of module.drills) {
+      await t.test(drill.id,async sub=>{
+        const temporary=await mkdtemp(join(tmpdir(),'satl-drill-'));
+        sub.after(()=>rm(temporary,{recursive:true,force:true}));
+        const workspace=join(temporary,'exercise room');
+        const invoke=(...args)=>spawnSync('bash',args,{encoding:'utf8',timeout:10000});
+        const run=action=>invoke(join(labRoot,module.id+'-drills.sh'),action,drill.id,workspace);
+        const setup=run('setup');
+        assert.equal(setup.status,0,setup.stderr);
+        assert.equal(run('check').status,1);
+        if (module.id==='bash') {
+          await writeFile(join(workspace,'solution.sh'), '#!/usr/bin/env bash\n'+drill.solution+'\n');
+        } else {
+          const solved=invoke('-c','set -e\ncd -- "$1"\n'+drill.solution,'reference',workspace);
+          assert.equal(solved.status,0,solved.stderr);
+        }
+        const checked=run('check');
+        assert.equal(checked.status,0,checked.stdout+checked.stderr);
+      });
+    }
+  });
+}
