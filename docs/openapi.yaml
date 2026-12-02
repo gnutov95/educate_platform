@@ -1,0 +1,211 @@
+openapi: 3.1.0
+info:
+  title: Satl Academy API
+  version: 0.1.0
+  description: API локального профиля Satl Academy.
+servers:
+  - url: http://127.0.0.1:8787
+paths:
+  /health/live:
+    get:
+      summary: Проверить доступность HTTP
+      responses:
+        '200':
+          description: Процесс отвечает
+  /health/ready:
+    get:
+      summary: Проверить готовность базы
+      responses:
+        '200':
+          description: SQLite отвечает
+        '500':
+          $ref: '#/components/responses/Error'
+  /api/status:
+    get:
+      summary: Узнать профиль развёртывания
+      responses:
+        '200':
+          description: Локальный сервер
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mode: {const: server}
+  /api/register:
+    post:
+      summary: Создать аккаунт и начать сессию
+      requestBody:
+        $ref: '#/components/requestBodies/Credentials'
+      responses:
+        '201':
+          $ref: '#/components/responses/Account'
+        '400':
+          $ref: '#/components/responses/Error'
+        '409':
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/Error'
+  /api/login:
+    post:
+      summary: Войти
+      requestBody:
+        $ref: '#/components/requestBodies/Credentials'
+      responses:
+        '200':
+          $ref: '#/components/responses/Account'
+        '401':
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/Error'
+  /api/logout:
+    post:
+      summary: Закрыть сессию
+      responses:
+        '200':
+          description: Сессия завершена
+          headers:
+            Set-Cookie:
+              schema: {type: string}
+  /api/me:
+    get:
+      summary: Узнать текущий аккаунт
+      responses:
+        '200':
+          description: Аккаунт или null
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    oneOf:
+                      - $ref: '#/components/schemas/User'
+                      - type: 'null'
+  /api/progress:
+    get:
+      summary: Получить освоенные навыки и последние 30 попыток
+      security:
+        - session: []
+      responses:
+        '200':
+          description: Прогресс аккаунта
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  completed:
+                    type: array
+                    items: {$ref: '#/components/schemas/Task'}
+                  history:
+                    type: array
+                    items: {$ref: '#/components/schemas/Attempt'}
+        '401':
+          $ref: '#/components/responses/Error'
+  /api/check:
+    post:
+      summary: Выполнить и оценить запрос на учебных данных
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [task, source]
+              properties:
+                task: {$ref: '#/components/schemas/Task'}
+                source: {type: string, maxLength: 10000}
+      responses:
+        '200':
+          description: Итог выполнения, включая неверные решения
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [passed, ms, time, tests, output]
+                properties:
+                  passed: {type: boolean}
+                  ms: {type: integer}
+                  time: {type: string, format: date-time}
+                  tests:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: {type: string}
+                        passed: {type: boolean}
+                        detail: {type: string}
+                  output:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        columns:
+                          type: array
+                          items: {type: string}
+                        values:
+                          type: array
+                          items: {type: array}
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: satl
+  requestBodies:
+    Credentials:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [email, password]
+            properties:
+              email: {type: string, format: email, maxLength: 254}
+              password: {type: string, minLength: 10, maxLength: 128, writeOnly: true}
+  responses:
+    Account:
+      description: Аккаунт и cookie сессии
+      headers:
+        Set-Cookie:
+          schema: {type: string}
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              user: {$ref: '#/components/schemas/User'}
+    Error:
+      description: Причина ошибки
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: {type: string}
+  schemas:
+    User:
+      type: object
+      properties:
+        email: {type: string, format: email}
+    Task:
+      type: string
+      enum: [filter, group, threshold]
+    Attempt:
+      type: object
+      properties:
+        task: {$ref: '#/components/schemas/Task'}
+        time: {type: string, format: date-time}
+        passed: {type: integer, enum: [0, 1]}
+        source: {type: string}

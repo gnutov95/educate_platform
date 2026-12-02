@@ -44,3 +44,5 @@ npm start
 - [Учебная программа](docs/curriculum.md)
 - [План](ROADMAP.md)
 - [Текущие задачи](TODO.md)
+
+- [Контракт REST API (OpenAPI)](docs/openapi.yaml)
