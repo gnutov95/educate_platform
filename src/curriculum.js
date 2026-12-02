@@ -10,9 +10,9 @@ export const curriculum = [
   {
     level:'Junior', goal:'Собрать, протестировать и развернуть приложение с базой данных.',
     modules:[
-      ['GitHub и GitLab'],['APT, DEB и RPM'],['Сборка и распространение ПО'],['Docker'],
-      ['Docker Compose'],['Container Registry'],['Nginx и балансировка'],
-      ['PostgreSQL, MySQL и Redis'],['Go для DevOps'],['Jenkins, GitLab CI/CD и GitHub Actions']
+      ['GitHub и GitLab','remotes'],['APT, DEB и RPM','deb'],['Сборка и распространение ПО','artifact'],['Docker','docker'],
+      ['Docker Compose','compose'],['Container Registry'],['Nginx и балансировка','nginx'],
+      ['PostgreSQL, MySQL и Redis'],['Go для DevOps','go-probe'],['Jenkins, GitLab CI/CD и GitHub Actions','ci-release']
     ]
   },
   {

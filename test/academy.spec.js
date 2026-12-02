@@ -103,3 +103,15 @@ for (const scenario of [
     await expect(page.getByRole('group',{name:'Определи причину'})).toBeVisible();
   });
 }
+
+test('Junior modules are listed under the correct level and expose local labs', async ({page})=>{
+  await page.goto('/#catalog');
+  const course=page.locator('article').filter({has:page.getByRole('heading',{name:'Docker Compose',exact:true})});
+  await expect(course.getByText('Junior · Готовность и сетевые зависимости')).toBeVisible();
+  await course.getByRole('link',{name:'Открыть курс'}).click();
+  await expect(page.getByRole('heading',{name:'Локальная лаборатория'})).toBeVisible();
+  const download=page.waitForEvent('download');
+  await page.getByRole('link',{name:'Скачать compose.sh'}).click();
+  expect((await download).suggestedFilename()).toBe('compose.sh');
+  await expect(page.getByText('docker pull busybox:1.37')).toBeVisible();
+});

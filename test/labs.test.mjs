@@ -13,7 +13,7 @@ for (const {id, lab} of workshops) {
     const temporary=await mkdtemp(join(tmpdir(),'satl-lab-'));
     t.after(()=>rm(temporary,{recursive:true,force:true}));
     const workspace=join(temporary, 'practice room');
-    const invoke=(...args)=>spawnSync('bash',args,{cwd:temporary,encoding:'utf8',timeout:10000});
+    const invoke=(...args)=>spawnSync('bash',args,{cwd:temporary,encoding:'utf8',timeout:['docker','compose','go-probe','nginx'].includes(id)?120000:10000});
     function verify(action) { return invoke(join(labRoot,id+'.sh'),action,workspace); }
     const setup=verify('setup');
     assert.equal(setup.status,0,setup.stderr);

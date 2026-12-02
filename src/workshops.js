@@ -1,3 +1,5 @@
+import {juniorWorkshops} from './junior.js';
+
 export const workshops = [
   {
     id:'delivery', title:'Основы ИТ и доставки ПО', topic:'Версии и откат', duration:45,
@@ -497,4 +499,5 @@ printf 'live=%s\\nready=%s\\n' "$live" "$ready"
 SCRIPT`
     }
   },
+  ...juniorWorkshops
 ];

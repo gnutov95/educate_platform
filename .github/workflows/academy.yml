@@ -17,6 +17,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.25.x'
+          cache: false
+      - run: docker pull busybox:1.37
+      - run: docker pull nginx:alpine
       - run: npm test
       - run: npm audit --audit-level=high
       - run: npm run build
