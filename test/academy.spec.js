@@ -342,3 +342,13 @@ test('roadmap additions have ten practice pages and expose the OCI lab', async (
   await page.getByRole('link',{name:'Скачать roadmap.sh'}).click();
   expect((await download).suggestedFilename()).toBe('roadmap.sh');
 });
+
+test('operations courses expose complete outlines and the live lab guide', async ({page})=>{
+  for (const id of ['rhel-rpm','dns-mail','http-edge','managed-k8s']) {
+    await page.goto('/#workshop/'+id+'/lesson-6');
+    await expect(page.getByText('Лекция 6 из 6',{exact:true})).toBeVisible();
+    await expect(page.locator('.outline-group').nth(1).locator('a')).toHaveCount(10);
+    await page.getByRole('link',{name:'Локальная лаборатория',exact:true}).click();
+    await expect(page.getByRole('link',{name:'Открыть инструкцию к расширенному стенду'})).toBeVisible();
+  }
+});

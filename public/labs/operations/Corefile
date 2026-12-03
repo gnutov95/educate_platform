@@ -1,0 +1,4 @@
+academy.test:53 {
+    file /zones/academy.test.zone
+    errors
+}

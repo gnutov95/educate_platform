@@ -6,6 +6,12 @@ import {courseArt} from './art.js';
 import {InterviewTimer, PolarisPath, polarisIcons} from './Polaris.jsx';
 import {practiceCount, verifyArtifact} from './course-cases.js';
 
+const liveLabs={
+  'rhel-rpm':'rpm', 'dns-mail':'dns', 'http-edge':'edge',
+  'managed-k8s':'kubernetes', 'service-mesh':'istio',
+  'data-operations':'databases', serverless:'lambda'
+};
+
 const byId=new Map(workshops.map(module=>[module.id,module]));
 const brands={docker:'docker',compose:'docker',git:'git',remotes:'git',python:'python',nginx:'nginx','go-probe':'go'};
 const toolIcons={docker:Box,compose:Box,deb:Package,artifact:Package,git:GitFork,remotes:GitFork,networks:Network,protocols:Network,nginx:Network,python:Code2,'go-probe':Code2};
@@ -91,6 +97,7 @@ function Lab({module, task, exercise}) {
     <p>Понадобится Linux или WSL с Bash{module.tools && ', '+module.tools} и стандартными GNU-утилитами. Сохрани файл рядом с будущей рабочей папкой.</p>
     <a className="button outline" href={import.meta.env.BASE_URL+'labs/'+script} download={script}>Скачать {script}</a>
     {module.labScript && <p>{module.labNote || 'Проверка использует локальные учебные данные. Для этой лаборатории достаточно Bash и Python 3.'}</p>}
+    {!exercise && liveLabs[module.id] && <p><a href={'https://github.com/gnutov95/educate_platform/blob/main/docs/live-operations.md#'+liveLabs[module.id]}>Открыть инструкцию к расширенному стенду</a></p>}
     <h3>Подготовка</h3><pre>{'bash '+script+' setup '+selector+workspace+'\ncd '+workspace}</pre>
     {!exercise && module.images && <><p>Подготовь образы для лаборатории.</p><pre>{module.images.map(image=>'docker pull '+image).join('\n')}</pre></>}
     <p>Выполни задание в созданной папке. Чтобы начать заново, передай команде setup имя новой папки.</p>

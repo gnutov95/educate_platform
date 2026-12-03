@@ -21,3 +21,7 @@
 Источники — [DevOps Roadmap](https://roadmap.sh/devops), [сверка учебных блоков](coverage.md), [официальная спецификация OCI](https://specs.opencontainers.org/image-spec/), [Istio Traffic Management](https://istio.io/latest/docs/concepts/traffic-management/) и [AWS Lambda с SQS](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html).
 
 Дополнительная документация по кейсам — [диагностика реплик MySQL](https://dev.mysql.com/doc/refman/8.4/en/show-replica-status.html), [политики вытеснения Redis](https://redis.io/docs/latest/develop/reference/eviction/), [спецификация OCI Distribution](https://specs.opencontainers.org/distribution-spec/), [архитектура Envoy](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/arch_overview).
+
+## Второй выпуск
+
+Добавлены четыре курса для RHEL/RPM, DNS/MX/SPF/DKIM/DMARC, HTTP-кеширования и EKS/GKE/AKS. Расширенные стенды и границы их проверок приведены в [руководстве эксплуатации](live-operations.md). Остаются провайдерские интеграции на фактических EKS/GKE/AKS и практикум по эксплуатации почты с SMTP-доставкой и проверкой криптографической подписи.

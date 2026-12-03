@@ -1,0 +1,40 @@
+name: Operations labs
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - public/labs/operations/**
+      - .github/workflows/operations-labs.yml
+permissions:
+  contents: read
+jobs:
+  docker:
+    name: Docker lab (${{ matrix.lab }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        lab: [dns, edge, databases, lambda, rpm]
+    steps:
+      - uses: actions/checkout@v6
+      - name: Run lab verifier
+        env:
+          LAB: ${{ matrix.lab }}
+        run: |
+          if [ "$LAB" = rpm ]; then
+            bash public/labs/operations/rpm.sh
+          else
+            bash public/labs/operations/verify.sh "$LAB"
+          fi
+  kubernetes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: helm/kind-action@v1.12.0
+        with:
+          cluster_name: satl-operations
+      - name: Check readiness and disruption budget
+        run: bash public/labs/operations/kubernetes.sh kind-satl-operations readiness

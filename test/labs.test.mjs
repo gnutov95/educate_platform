@@ -28,7 +28,7 @@ for (const {id, lab, labScript} of workshops) {
 test('curriculum exposes all available workshops and keeps unique topics', async ()=>{
   const {curriculum}=await import('../src/curriculum.js');
   const topics=curriculum.flatMap(level=>level.modules);
-  assert.equal(topics.length,43);
+  assert.equal(topics.length,47);
   assert.equal(new Set(topics.map(([title])=>title)).size,topics.length);
   assert.deepEqual(topics.flatMap(([,id])=>id?[id]:[]).sort(),workshops.map(module=>module.id).sort());
 });

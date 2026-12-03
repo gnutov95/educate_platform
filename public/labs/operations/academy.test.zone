@@ -1,0 +1,10 @@
+$ORIGIN academy.test.
+$TTL 60
+@ IN SOA ns.academy.test. hostmaster.academy.test. (2026120301 60 30 3600 60)
+@ IN NS ns.academy.test.
+ns IN A 192.0.2.53
+@ IN MX 10 mx.academy.test.
+mx IN A 192.0.2.10
+@ IN TXT "v=spf1 ip4:192.0.2.10 -all"
+_dmarc IN TXT "v=DMARC1; p=none"
+rollout._domainkey IN TXT ("v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAx9wqCBv6yfDWkBQxumTqGtB+5mQaKGUd1KGElxTdYVFbi/vufnTtssLkxceWM7UsleWiZfjMEEVRpEPSEzkIdoekRPtC/+HTNO4BIRf1LWYlWc8DwndU7O+6MS9Kh0t7G6Qu8T6nAAXVVKsNBi" "K4o3cSBs05+csfHBcoBz9LD9+pOnto8rOsCc/lsxEUW7avJV5m0lC8t7vgDfQFid9/imqn4doVYULz8kAPHeDmDCZX+cczcFN/HOSXrM/Twdfcvhf6qkBOTPAlQgRXgFtObRaQQvJq+3MGlKgcyOIIr5y0wsWstorf3CBXECpe9l1CAuegs9wUyrgjKZxc0O0mzwIDAQAB")

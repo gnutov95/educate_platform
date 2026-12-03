@@ -12,6 +12,7 @@ export const academyArt = {
 };
 
 const themes = {
+  'rhel-rpm':'delivery', 'dns-mail':'proxy', 'http-edge':'proxy', 'managed-k8s':'containers',
   'container-registry':'containers', 'data-operations':'data', 'service-mesh':'proxy', serverless:'delivery',
   polaris:'polaris', hardening:'systems', 'offline-build':'polaris', 'isolated-networks':'proxy', 'linux-fleet':'shell', 'devops-interview':'incident',
   'helm-kustomize':'containers', ansible:'shell', terraform:'proxy', rabbitmq:'data', 'artifact-repos':'delivery',

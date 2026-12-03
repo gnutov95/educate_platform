@@ -14,11 +14,13 @@
 | Beginner | Git для изменений конфигурации | 6 | 10 | Минимум достигнут |
 | Junior | GitHub и GitLab | 6 | 10 | Минимум достигнут |
 | Junior | APT, DEB и RPM | 6 | 10 | Минимум достигнут |
+| Junior | RHEL и сборка RPM | 6 | 10 | Минимум достигнут |
 | Junior | Сборка и распространение ПО | 6 | 10 | Минимум достигнут |
 | Junior | Docker | 6 | 10 | Минимум достигнут |
 | Junior | Docker Compose | 6 | 10 | Минимум достигнут |
 | Junior | Container Registry и OCI | 6 | 10 | Минимум достигнут |
 | Junior | Nginx и балансировка | 6 | 10 | Минимум достигнут |
+| Junior | HTTP-кеширование и прокси | 6 | 10 | Минимум достигнут |
 | Junior | PostgreSQL, MySQL и Redis | 6 | 10 | Минимум достигнут |
 | Junior | Go для DevOps | 6 | 10 | Минимум достигнут |
 | Junior | Jenkins, GitLab CI/CD и GitHub Actions | 6 | 10 | Минимум достигнут |
@@ -32,9 +34,11 @@
 | Junior+ | Централизованные логи | 6 | 10 | Минимум достигнут |
 | Junior+ | OpenTelemetry | 6 | 10 | Минимум достигнут |
 | Junior+ | Service Mesh и Envoy | 6 | 10 | Минимум достигнут |
+| Junior+ | Эксплуатация DNS и почты | 6 | 10 | Минимум достигнут |
 | Middle | DevSecOps | 6 | 10 | Минимум достигнут |
 | Middle | Секреты и Vault | 6 | 10 | Минимум достигнут |
 | Middle | Облачная инфраструктура | 6 | 10 | Минимум достигнут |
+| Middle | Управляемый Kubernetes: EKS, GKE и AKS | 6 | 10 | Минимум достигнут |
 | Middle | Serverless и событийные функции | 6 | 10 | Минимум достигнут |
 | Middle | GitOps и Argo CD | 6 | 10 | Минимум достигнут |
 | Middle | SRE | 6 | 10 | Минимум достигнут |
