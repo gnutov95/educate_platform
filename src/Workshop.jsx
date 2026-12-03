@@ -3,6 +3,7 @@ import {BookOpen, Box, Check, ChevronDown, ChevronRight, ClipboardCheck, Code2, 
 import {workshops} from './workshops.js';
 import {curriculum} from './curriculum.js';
 import {courseArt} from './art.js';
+import {practiceCount, verifyArtifact} from './course-cases.js';
 
 const byId=new Map(workshops.map(module=>[module.id,module]));
 const brands={docker:'docker',compose:'docker',git:'git',remotes:'git',python:'python',nginx:'nginx','go-probe':'go'};
@@ -30,8 +31,8 @@ export function WorkshopCards({completed, groups, sqlCard}) {
         return <article className="course card tool-card" data-tone={courseTone(module.id)} key={module.id}>
           <div className="course-cover"><img src={courseArt(module.id)} alt="" width="768" height="512" loading="lazy"/><span className="cover-icon">{brands[module.id]?<img className="course-brand" src={import.meta.env.BASE_URL+'art/icons/'+brands[module.id]+'.svg'} alt="" width="23" height="23" loading="lazy"/>:<Icon size={23}/>}</span></div>
           <div className="course-body"><span className="course-meta">{level} · {module.topic}</span><h3>{module.title}</h3><p>{module.summary}</p></div>
-          <div className="course-footer"><span><BookOpen size={16}/> {module.lessons.length} лекции</span><span><Timer size={16}/> {module.duration} мин</span>
-            <span><Terminal size={16}/> {module.drills?.length ? module.drills.length+1+' практик' : '1 практика'}</span>
+          <div className="course-footer"><span><BookOpen size={16}/> {module.lessons.length} {module.lessons.length===3 || module.lessons.length===4?'лекции':'лекций'}</span><span><Timer size={16}/> {module.duration} мин</span>
+            <span><Terminal size={16}/> {practiceCount(module)} {practiceCount(module)===1?'практика':'практик'}</span>
             {completed.includes(module.id) && <span className="success"><Check size={16}/> Тест зачтён</span>}
             <a href={'#workshop/'+module.id}>Открыть курс</a>
           </div>
@@ -39,6 +40,43 @@ export function WorkshopCards({completed, groups, sqlCard}) {
       })}{extra}</div>
     </section>;
   });
+}
+
+function CasePractice({module,task}) {
+  const draftKey='satl-case-v1/'+module.id+'/'+task.id;
+  const [draft,setDraft]=useState(()=>localStorage.getItem(draftKey) || '');
+  const [result,setResult]=useState(null);
+  const [hint,setHint]=useState(false);
+  const [model,setModel]=useState(false);
+  function check(event) {
+    event.preventDefault();
+    let value;
+    try {
+      value=JSON.parse(draft);
+    } catch {
+      setResult({message:'Введи корректный JSON. Строки и имена полей заключай в двойные кавычки.'});
+      return;
+    }
+    const error=verifyArtifact(value,task.expected);
+    setResult(error?{message:error}:{passed:true,message:'Зачёт. Результат соответствует условию.'});
+  }
+  return <section className="card lecture workshop-lesson case-practice">
+    <p className="course-meta">Интерактивная практика · JSON</p><h2>{task.title}</h2><p>{task.task}</p>
+    <h3>Входные данные</h3><pre>{JSON.stringify(task.input,null,2)}</pre>
+    <form onSubmit={check}>
+      <label htmlFor="case-answer">Результат в формате JSON</label>
+      <textarea id="case-answer" value={draft} rows={5} spellCheck={false} autoCapitalize="off" maxLength={8192}
+        onChange={event=>{const value=event.target.value;setDraft(value);setResult(null);localStorage.setItem(draftKey,value);}}/>
+      <div className="case-actions">
+        <button className="button primary">Проверить результат</button>
+        {!hint && <button type="button" className="button outline" onClick={()=>setHint(true)}>Подсказка</button>}
+        {hint && !model && <button type="button" className="button outline" onClick={()=>setModel(true)}>Показать эталон</button>}
+      </div>
+    </form>
+    {result && <p className={result.passed?'success':'failure'} role="status">{result.message}</p>}
+    {hint && <p>{task.hint}</p>}
+    {model && <><h3>Эталонный результат</h3><pre>{JSON.stringify(task.expected,null,2)}</pre></>}
+  </section>;
 }
 
 function Lab({module, task, exercise}) {
@@ -90,6 +128,7 @@ export function Workshop({module,panel,onQuizPassed}) {
     ...module.lessons.map((lesson,i)=>({id:'lesson-'+(i+1),title:lesson.title,lesson})),
     {id:'lab',title:'Локальная лаборатория',task:module.lab},
     ...(module.drills || []).map(task=>({id:task.id,title:task.title,task,exercise:task.id})),
+    ...(module.practices || []).map(practice=>({id:practice.id,title:practice.title,practice})),
     {id:'quiz',title:'Проверка знаний'}
   ];
   const index=Math.max(0,pages.findIndex(page=>page.id===panel));
@@ -114,7 +153,7 @@ export function Workshop({module,panel,onQuizPassed}) {
         <div className="outline-desktop-title"><List size={17}/> Оглавление курса</div>
         <div className={menuOpen?'workshop-links opened':'workshop-links'}>
           <div className="outline-group"><h2><BookOpen size={15}/> Лекции <span>{module.lessons.length}</span></h2><ol role="list">{links(pages.filter(page=>page.lesson),BookOpen,true)}</ol></div>
-          <div className="outline-group"><h2><Terminal size={15}/> Практика</h2><ul role="list">{links(pages.filter(page=>page.task),Terminal)}</ul></div>
+          <div className="outline-group"><h2><Terminal size={15}/> Практика</h2><ul role="list">{links(pages.filter(page=>page.task || page.practice),Terminal)}</ul></div>
           <div className="outline-group"><h2><ClipboardCheck size={15}/> Итоги</h2><ul role="list">{links(pages.filter(page=>page.id==='quiz'),ClipboardCheck)}</ul></div>
         </div>
       </nav>
@@ -124,6 +163,7 @@ export function Workshop({module,panel,onQuizPassed}) {
           {current.lesson.sections.map(([title,body])=><section key={title}><h3>{title}</h3><p>{body}</p></section>)}<pre>{current.lesson.example}</pre>
         </article>}
         {current.task && <Lab module={module} task={current.task} exercise={current.exercise}/>}
+        {current.practice && <CasePractice module={module} task={current.practice}/>}
         {current.id==='quiz' && <WorkshopQuiz module={module} onQuizPassed={onQuizPassed}/>}
         <nav className="lesson-pager" aria-label="Навигация по курсу">
           {index>0 && <a className="button outline" href={base+pages[index-1].id}>Назад</a>}

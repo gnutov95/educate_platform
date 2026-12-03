@@ -1,3 +1,5 @@
+import {beginnerCases} from './beginner-cases.js';
+import {juniorCases} from './junior-cases.js';
 import {backupWorkshop} from './backup-course.js';
 import {networksLessons, networksDrills} from './networks-extra.js';
 import {pythonLessons, pythonDrills} from './python-extra.js';
@@ -5,6 +7,8 @@ import {gitLessons, gitDrills} from './git-extra.js';
 import {bashLessons, bashDrills} from './bash-extra.js';
 import {linuxLessons, linuxDrills} from './linux-extra.js';
 import {juniorWorkshops} from './junior.js';
+
+const expansions={...beginnerCases,...juniorCases};
 
 export const workshops = [
   {
@@ -520,4 +524,8 @@ SCRIPT`
   },
   ...juniorWorkshops,
   backupWorkshop
-];
+].map(module=>{
+  const expansion=expansions[module.id];
+  if (!expansion) return module;
+  return {...module,lessons:[...module.lessons,...expansion.lessons],practices:expansion.practices,duration:module.duration+75};
+});

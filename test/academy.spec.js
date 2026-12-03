@@ -234,3 +234,18 @@ test('Middle filter exposes recovery course and switches to its tested WAL pract
   await page.getByRole('link',{name:'Скачать backup-drills.sh'}).click();
   expect((await download).suggestedFilename()).toBe('backup-drills.sh');
 });
+
+test('interactive practice verifies a deployment artifact and keeps its draft', async ({page})=>{
+  await page.goto('/#workshop/delivery/lesson-6');
+  await expect(page.getByText('Лекция 6 из 6',{exact:true})).toBeVisible();
+  await page.getByRole('link',{name:'Свяжи релиз с исходниками',exact:true}).click();
+  const answer=page.getByLabel('Результат в формате JSON');
+  await answer.fill('{"release":"1.4","commit":"8fe","digest":"неверный"}');
+  await page.getByRole('button',{name:'Проверить результат'}).click();
+  await expect(page.getByRole('status')).toContainText('$.digest');
+  await answer.fill('{"digest":"d8","commit":"8fe","release":"1.4"}');
+  await page.getByRole('button',{name:'Проверить результат'}).click();
+  await expect(page.getByRole('status')).toContainText('Зачёт');
+  await page.reload();
+  await expect(answer).toHaveValue('{"digest":"d8","commit":"8fe","release":"1.4"}');
+});
