@@ -1,3 +1,4 @@
+import {roadmapWorkshops} from './roadmap/index.js';
 import {advancedCourses} from './advanced/index.js';
 import {juniorPlatform} from './junior-platform.js';
 import {infrastructureWorkshops} from './workflow-infrastructure.js';
@@ -531,7 +532,8 @@ SCRIPT`
   ...juniorPlatform,
   ...infrastructureWorkshops,
   ...advancedLevelWorkshops,
-  ...advancedCourses
+  ...advancedCourses,
+  ...roadmapWorkshops
 ].map(module=>{
   const expansion=expansions[module.id];
   if (!expansion) return module;

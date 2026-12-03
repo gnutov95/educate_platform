@@ -27,3 +27,5 @@
 | Защита выпуска | `decision.json` и устный разбор | Ёмкость после отказа, блокирующие проверки, ревизия и владелец отката |
 
 Начать можно с [Linux hardening](https://gnutov95.github.io/educate_platform/#workshop/hardening).
+
+Дополнения по [сверке с roadmap.sh](roadmap-review.md) — Container Registry и OCI и эксплуатация PostgreSQL, MySQL и Redis на Junior, Service Mesh на Junior+, Serverless на Middle.

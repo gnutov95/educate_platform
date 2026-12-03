@@ -17,9 +17,9 @@
 | Junior | Сборка и распространение ПО | 6 | 10 | Минимум достигнут |
 | Junior | Docker | 6 | 10 | Минимум достигнут |
 | Junior | Docker Compose | 6 | 10 | Минимум достигнут |
-| Junior | Container Registry | 0 | 0 | Запланирован |
+| Junior | Container Registry и OCI | 6 | 10 | Минимум достигнут |
 | Junior | Nginx и балансировка | 6 | 10 | Минимум достигнут |
-| Junior | PostgreSQL, MySQL и Redis | 0 | 0 | Запланирован |
+| Junior | PostgreSQL, MySQL и Redis | 6 | 10 | Минимум достигнут |
 | Junior | Go для DevOps | 6 | 10 | Минимум достигнут |
 | Junior | Jenkins, GitLab CI/CD и GitHub Actions | 6 | 10 | Минимум достигнут |
 | Junior+ | Kubernetes | 6 | 10 | Минимум достигнут |
@@ -31,9 +31,11 @@
 | Junior+ | Prometheus и Grafana | 6 | 10 | Минимум достигнут |
 | Junior+ | Централизованные логи | 6 | 10 | Минимум достигнут |
 | Junior+ | OpenTelemetry | 6 | 10 | Минимум достигнут |
+| Junior+ | Service Mesh и Envoy | 6 | 10 | Минимум достигнут |
 | Middle | DevSecOps | 6 | 10 | Минимум достигнут |
 | Middle | Секреты и Vault | 6 | 10 | Минимум достигнут |
 | Middle | Облачная инфраструктура | 6 | 10 | Минимум достигнут |
+| Middle | Serverless и событийные функции | 6 | 10 | Минимум достигнут |
 | Middle | GitOps и Argo CD | 6 | 10 | Минимум достигнут |
 | Middle | SRE | 6 | 10 | Минимум достигнут |
 | Middle | Резервное копирование и восстановление | 6 | 10 | Минимум достигнут |

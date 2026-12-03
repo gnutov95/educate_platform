@@ -11,21 +11,21 @@ export const curriculum = [
     level:'Junior', goal:'Собрать, протестировать и развернуть приложение с базой данных.',
     modules:[
       ['GitHub и GitLab','remotes'],['APT, DEB и RPM','deb'],['Сборка и распространение ПО','artifact'],['Docker','docker'],
-      ['Docker Compose','compose'],['Container Registry'],['Nginx и балансировка','nginx'],
-      ['PostgreSQL, MySQL и Redis'],['Go для DevOps','go-probe'],['Jenkins, GitLab CI/CD и GitHub Actions','ci-release']
+      ['Docker Compose','compose'],['Container Registry и OCI','container-registry'],['Nginx и балансировка','nginx'],
+      ['PostgreSQL, MySQL и Redis','data-operations'],['Go для DevOps','go-probe'],['Jenkins, GitLab CI/CD и GitHub Actions','ci-release']
     ]
   },
   {
     level:'Junior+', goal:'Воспроизвести развёртывание, наблюдать его состояние и откатить релиз.',
     modules:[
       ['Kubernetes','kubernetes'],['Helm и Kustomize','helm-kustomize'],['Ansible','ansible'],['Terraform и IaC','terraform'],['RabbitMQ','rabbitmq'],
-      ['Nexus и Artifactory','artifact-repos'],['Prometheus и Grafana','monitoring'],['Централизованные логи','logging'],['OpenTelemetry','otel']
+      ['Nexus и Artifactory','artifact-repos'],['Prometheus и Grafana','monitoring'],['Централизованные логи','logging'],['OpenTelemetry','otel'],['Service Mesh и Envoy','service-mesh']
     ]
   },
   {
     level:'Middle', goal:'Устранить инцидент, проверить восстановление и обосновать SLO.',
     modules:[
-      ['DevSecOps','devsecops'],['Секреты и Vault','vault'],['Облачная инфраструктура','cloud'],['GitOps и Argo CD','gitops'],['SRE','sre'],
+      ['DevSecOps','devsecops'],['Секреты и Vault','vault'],['Облачная инфраструктура','cloud'],['Serverless и событийные функции','serverless'],['GitOps и Argo CD','gitops'],['SRE','sre'],
       ['Резервное копирование и восстановление','backup'],['Высокая доступность','availability'],['Производственные инциденты','incident-ops'],['Производительность','performance']
     ]
   },

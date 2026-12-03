@@ -326,3 +326,19 @@ test('Advanced project links its five courses, validates an answer and runs the 
   await page.getByRole('link',{name:'Скачать advanced.sh'}).click();
   expect((await download).suggestedFilename()).toBe('advanced.sh');
 });
+
+test('roadmap additions have ten practice pages and expose the OCI lab', async ({page})=>{
+  for (const id of ['container-registry','data-operations','service-mesh','serverless']) {
+    await page.goto('/#workshop/'+id+'/lesson-6');
+    await expect(page.getByText('Лекция 6 из 6',{exact:true})).toBeVisible();
+    await expect(page.locator('.outline-group').nth(1).locator('a')).toHaveCount(10);
+  }
+  await page.getByRole('link',{name:'Составь частичный ответ',exact:true}).click();
+  await page.getByLabel('Результат в формате JSON').fill('["m2"]');
+  await page.getByRole('button',{name:'Проверить результат'}).click();
+  await expect(page.getByRole('status')).toContainText('Зачёт');
+  await page.goto('/#workshop/container-registry/lab');
+  const download=page.waitForEvent('download');
+  await page.getByRole('link',{name:'Скачать roadmap.sh'}).click();
+  expect((await download).suggestedFilename()).toBe('roadmap.sh');
+});
