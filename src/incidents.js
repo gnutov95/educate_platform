@@ -1,6 +1,14 @@
+import {basicIncidents} from './incident-cases/basic.js';
+import {mediumIncidents} from './incident-cases/medium.js';
+import {hardIncidents} from './incident-cases/hard.js';
+
+export const incidentLevels = [
+  ['basic','Базовый'], ['medium','Средний'], ['hard','Сложный']
+];
+
 export const incidents = [
   {
-    id:'queue', title:'Заказы застряли после релиза', topic:'Очереди и воркеры',
+    id:'queue', level:'medium', art:'incident', title:'Заказы застряли после релиза', topic:'Очереди и воркеры',
     report:'После релиза в 14:10 оформление заказа отвечает HTTP 202, но заказы остаются в pending. Покупатели видят бесконечное ожидание.',
     timeline:['14:10 · Опубликован worker v2.8','14:13 · Время обработки заказов выросло','14:16 · Дежурному передан инцидент'],
     evidence:[
@@ -30,7 +38,7 @@ export const incidents = [
     next:'#lesson/coverage', nextLabel:'Лекция о полноте телеметрии'
   },
   {
-    id:'gateway', title:'После обновления Nginx отдаёт 502', topic:'HTTP и проксирование',
+    id:'gateway', level:'basic', art:'proxy', title:'После обновления Nginx отдаёт 502', topic:'HTTP и проксирование',
     report:'Клиенты не могут открыть каталог. Nginx отвечает 502 на все запросы к /catalog. Остальные маршруты работают.',
     timeline:['09:02 · Обновлён сервис catalog','09:03 · Резкий рост 502','09:05 · Проверка приложения вручную возвращает 200'],
     evidence:[
@@ -60,7 +68,7 @@ export const incidents = [
     next:'#workshop/protocols', nextLabel:'Лаборатория по диагностике HTTP'
   },
   {
-    id:'disk', title:'Диск заполнен, хотя большой лог удалили', topic:'Linux и файловые дескрипторы',
+    id:'disk', level:'basic', art:'shell', title:'Диск заполнен, хотя большой лог удалили', topic:'Linux и файловые дескрипторы',
     report:'Запись логов перестала работать. Большой файл удалили час назад, но раздел по-прежнему почти заполнен.',
     timeline:['22:41 · Начался быстрый рост журнала','23:00 · Файл удалили из каталога','23:08 · Приложение сообщает no space left on device'],
     evidence:[
@@ -88,5 +96,8 @@ export const incidents = [
     after:'Занятость раздела снизилась до 14%. У агента больше нет открытого удалённого файла. Новые события поступают.',
     lesson:'df показывает занятость файловой системы, а du суммирует файлы, до которых можно дойти по именам. После unlink процесс может продолжать пользоваться открытым дескриптором. Штатное переоткрытие журнала освобождает блоки. Подтверди поступление новых записей перед закрытием инцидента.',
     next:'#workshop/linux', nextLabel:'Лаборатория по файловой системе Linux'
-  }
+  },
+  ...basicIncidents,
+  ...mediumIncidents,
+  ...hardIncidents
 ];

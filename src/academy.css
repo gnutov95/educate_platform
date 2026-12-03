@@ -245,3 +245,18 @@ h2 {font-size:clamp(1.18rem,1.8vw,1.55rem);font-weight:800;}
 .account .consent-choice label { display: flex; align-items: start; gap: 9px; }
 .account .consent-choice input[type="checkbox"] { width: auto; margin: .3em 0 0; }
 .account details { margin-block: 12px; }
+
+.incident-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 22px; }
+.incident-group-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 9px; }
+.incident-group-heading h2 { margin: 0; }
+.incident-group-heading p { margin: 0; color: var(--muted); }
+.incident-group { --incident-color: #49a995; }
+.incident-group[data-difficulty="medium"] { --incident-color: #d18e49; }
+.incident-group[data-difficulty="hard"] { --incident-color: #ad68be; }
+.incident-group .incident-cover-card { border-top: 3px solid var(--incident-color); }
+.incident-cover-card h3 { margin: 4px 0 8px; font-size: 1.25rem; }
+.incident-cover-card .button { margin-top: auto; }
+.incident-steps { display: flex; flex-wrap: wrap; gap: 7px 20px; margin: 0 0 16px; font-size: .88rem; color: var(--muted); }
+.incident-steps [aria-current="step"] { color: var(--accent); font-weight: 750; }
+.incident-steps [data-done="true"] { color: var(--success); }
+.incident-evidence .button { gap: 6px; }

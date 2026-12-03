@@ -1,4 +1,5 @@
 import {test, expect} from '@playwright/test';
+import {incidentLevels, incidents} from '../src/incidents.js';
 
 test('mobile study flow and persisted SQL result', async ({page})=>{
   await page.setViewportSize({width:390,height:844});
@@ -352,3 +353,38 @@ test('operations courses expose complete outlines and the live lab guide', async
     await expect(page.getByRole('link',{name:'Открыть инструкцию к расширенному стенду'})).toBeVisible();
   }
 });
+
+for (const [level,label,count] of [
+  ['basic',incidentLevels[0][1],7],['medium',incidentLevels[1][1],6],['hard',incidentLevels[2][1],5]
+]) {
+  test('incident catalog and five new investigations: '+level,async ({page})=>{
+    await page.goto('/#incidents');
+    await page.getByRole('button',{name:label,exact:true}).click();
+    await expect(page.locator('.incident-cover-card')).toHaveCount(count);
+    const newScenarios=incidents.filter(item=>item.level===level && !['queue','gateway','disk'].includes(item.id));
+    expect(newScenarios).toHaveLength(5);
+    for (const item of newScenarios) {
+      await page.goto('/#incident/'+item.id);
+      const submit=page.getByRole('button',{name:'Проверить решение'});
+      await page.getByRole('radio',{name:item.diagnosis[item.answer[0]][0],exact:true}).check();
+      await submit.click();
+      await expect(page.getByRole('status')).toContainText('нужны дополнительные наблюдения');
+      for (const index of item.signals) {
+        await page.getByRole('button',{name:item.evidence[index][0],exact:true}).click();
+      }
+      for (const [step,field] of ['diagnosis','fix','verify'].entries()) {
+        const wrong=(item.answer[step]+1)%item[field].length;
+        await page.getByRole('radio',{name:item[field][wrong][0],exact:true}).check();
+        await submit.click();
+        await expect(page.getByRole('status')).toHaveText(item[field][wrong][1]);
+        await page.getByRole('radio',{name:item[field][item.answer[step]][0],exact:true}).check();
+        await submit.click();
+      }
+      await expect(page.getByRole('heading',{name:'Инцидент закрыт'})).toBeVisible();
+      await expect(page.getByRole('link',{name:item.nextLabel})).toHaveAttribute('href',item.next);
+    }
+    await page.getByRole('link',{name:'Все инциденты'}).click();
+    await page.getByRole('button',{name:label,exact:true}).click();
+    await expect(page.getByText('Закрыто 5 из '+count,{exact:true})).toBeVisible();
+  });
+}
