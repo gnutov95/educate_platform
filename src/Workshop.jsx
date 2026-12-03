@@ -99,7 +99,7 @@ export function Workshop({module,panel,onQuizPassed}) {
   useEffect(()=>{heading.current?.focus({preventScroll:true});},[current.id]);
   const links=(items,Icon,numbered=false)=>items.map((page,position)=><li key={page.id}>
     <a href={base+page.id} aria-current={current.id===page.id?'page':undefined} onClick={()=>setMenuOpen(false)}>
-      <span className="outline-marker">{numbered?String(position+1).padStart(2,'0'):<Icon size={15}/>}</span>
+      <span className="outline-marker" aria-hidden="true">{numbered?String(position+1).padStart(2,'0'):<Icon size={15}/>}</span>
       <span>{page.title}</span><ChevronRight className="outline-chevron" size={13}/>
     </a>
   </li>);
