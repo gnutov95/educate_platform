@@ -18,15 +18,15 @@ export const curriculum = [
   {
     level:'Junior+', goal:'Воспроизвести развёртывание, наблюдать его состояние и откатить релиз.',
     modules:[
-      ['Kubernetes'],['Helm и Kustomize'],['Ansible'],['Terraform и IaC'],['RabbitMQ'],
-      ['Nexus и Artifactory'],['Prometheus и Grafana'],['Централизованные логи'],['OpenTelemetry']
+      ['Kubernetes','kubernetes'],['Helm и Kustomize'],['Ansible'],['Terraform и IaC'],['RabbitMQ'],
+      ['Nexus и Artifactory'],['Prometheus и Grafana','monitoring'],['Централизованные логи','logging'],['OpenTelemetry','otel']
     ]
   },
   {
     level:'Middle', goal:'Устранить инцидент, проверить восстановление и обосновать SLO.',
     modules:[
-      ['DevSecOps'],['Секреты и Vault'],['Облачная инфраструктура'],['GitOps и Argo CD'],['SRE'],
-      ['Резервное копирование и восстановление','backup'],['Высокая доступность'],['Производственные инциденты'],['Производительность']
+      ['DevSecOps'],['Секреты и Vault'],['Облачная инфраструктура'],['GitOps и Argo CD'],['SRE','sre'],
+      ['Резервное копирование и восстановление','backup'],['Высокая доступность','availability'],['Производственные инциденты','incident-ops'],['Производительность','performance']
     ]
   },
   {

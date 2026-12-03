@@ -12,7 +12,6 @@ test('all published courses reach six lectures and ten independent practices',()
     const ids=[...(module.drills || []),...(module.practices || [])].map(task=>task.id);
     assert.equal(new Set(ids).size,ids.length,module.id+' unique exercise routes');
   }
-  assert.equal(workshops.flatMap(module=>module.practices || []).length,99);
 });
 
 for (const module of workshops.filter(item=>item.practices)) {

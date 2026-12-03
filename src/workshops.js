@@ -1,3 +1,4 @@
+import {advancedLevelWorkshops} from './advanced-levels.js';
 import {beginnerCases} from './beginner-cases.js';
 import {juniorCases} from './junior-cases.js';
 import {backupWorkshop} from './backup-course.js';
@@ -523,7 +524,8 @@ SCRIPT`
     }
   },
   ...juniorWorkshops,
-  backupWorkshop
+  backupWorkshop,
+  ...advancedLevelWorkshops
 ].map(module=>{
   const expansion=expansions[module.id];
   if (!expansion) return module;

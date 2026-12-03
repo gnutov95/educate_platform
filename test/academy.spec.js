@@ -249,3 +249,21 @@ test('interactive practice verifies a deployment artifact and keeps its draft', 
   await page.reload();
   await expect(answer).toHaveValue('{"digest":"d8","commit":"8fe","release":"1.4"}');
 });
+
+test('Junior+ and Middle expose complete courses on the map and in the catalog', async ({page})=>{
+  await page.goto('/#map');
+  await page.getByRole('button',{name:'Junior+',exact:true}).click();
+  await page.getByRole('link',{name:/Kubernetes/}).click();
+  await expect(page.getByRole('heading',{name:'Kubernetes',level:1})).toBeVisible();
+  await page.getByRole('link',{name:'Локальная лаборатория',exact:true}).click();
+  await expect(page.getByRole('link',{name:'Скачать kubernetes.sh'})).toBeVisible();
+  await page.goto('/#catalog');
+  await page.getByRole('button',{name:'Middle',exact:true}).click();
+  const course=page.getByRole('article').filter({has:page.getByRole('heading',{name:'SRE',exact:true})});
+  await expect(course.getByText('10 практик')).toBeVisible();
+  await course.getByRole('link',{name:'Открыть курс'}).click();
+  await page.getByRole('link',{name:'Оцени скорость расхода',exact:true}).click();
+  await page.getByLabel('Результат в формате JSON').fill('4');
+  await page.getByRole('button',{name:'Проверить результат'}).click();
+  await expect(page.getByRole('status')).toContainText('Зачёт');
+});

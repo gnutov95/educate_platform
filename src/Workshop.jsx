@@ -144,7 +144,7 @@ export function Workshop({module,panel,onQuizPassed}) {
   </li>);
   return <><a className="back" href="#catalog">Каталог курсов</a>
     <header className="workshop-banner" data-tone={courseTone(module.id)}>
-      <div><span className="course-meta">{module.topic}</span><h1 ref={heading} tabIndex="-1">{module.title}</h1><p className="lead">{module.summary}</p></div>
+      <div><span className="course-meta">{module.topic}</span><h1 ref={heading} tabIndex="-1">{module.title}</h1><p className="lead">{module.summary}</p>{module.related && <p className="incident-link"><a href={module.related.href}>{module.related.label}</a></p>}</div>
       <img src={courseArt(module.id)} alt="" width="768" height="512"/>
     </header>
     <div className="workshop-layout">
