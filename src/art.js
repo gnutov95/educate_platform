@@ -11,6 +11,8 @@ export const academyArt = {
 };
 
 const themes = {
+  'helm-kustomize':'containers', ansible:'shell', terraform:'proxy', rabbitmq:'data', 'artifact-repos':'delivery',
+  devsecops:'incident', vault:'systems', cloud:'proxy', gitops:'delivery',
   delivery:'delivery', git:'delivery', remotes:'delivery', artifact:'delivery', deb:'delivery', 'ci-release':'delivery',
   docker:'containers', compose:'containers', nginx:'proxy', networks:'proxy', protocols:'proxy',
   backup:'data', monitoring:'data', otel:'proxy', 'incident-ops':'incident', availability:'proxy', sre:'incident', performance:'data', logging:'shell', kubernetes:'containers', python:'python', bash:'shell', processes:'shell', 'go-probe':'data'

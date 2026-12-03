@@ -267,3 +267,20 @@ test('Junior+ and Middle expose complete courses on the map and in the catalog',
   await page.getByRole('button',{name:'Проверить результат'}).click();
   await expect(page.getByRole('status')).toContainText('Зачёт');
 });
+
+test('new workflow courses open all lessons, expose labs and grade GitOps results', async ({page})=>{
+  const courses=['helm-kustomize','ansible','terraform','rabbitmq','artifact-repos','devsecops','vault','cloud','gitops'];
+  for (const id of courses) {
+    await page.goto('/#workshop/'+id+'/lesson-6');
+    await expect(page.getByText('Лекция 6 из 6',{exact:true})).toBeVisible();
+    await page.getByRole('link',{name:'Локальная лаборатория',exact:true}).click();
+    await expect(page.getByRole('link',{name:'Скачать workflow.sh'})).toBeVisible();
+    await expect(page.getByText('bash ../workflow.sh check '+id+' .',{exact:true})).toBeVisible();
+    await page.getByRole('link',{name:'Проверка знаний',exact:true}).click();
+    await expect(page.getByRole('button',{name:'Проверить ответы'})).toBeVisible();
+  }
+  await page.getByRole('link',{name:'Найди расхождения digest',exact:true}).click();
+  await page.getByLabel('Результат в формате JSON').fill('["api"]');
+  await page.getByRole('button',{name:'Проверить результат'}).click();
+  await expect(page.getByRole('status')).toContainText('Зачёт');
+});

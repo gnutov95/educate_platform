@@ -23,18 +23,18 @@
 | Junior | Go для DevOps | 6 | 10 | Минимум достигнут |
 | Junior | Jenkins, GitLab CI/CD и GitHub Actions | 6 | 10 | Минимум достигнут |
 | Junior+ | Kubernetes | 6 | 10 | Минимум достигнут |
-| Junior+ | Helm и Kustomize | 0 | 0 | Запланирован |
-| Junior+ | Ansible | 0 | 0 | Запланирован |
-| Junior+ | Terraform и IaC | 0 | 0 | Запланирован |
-| Junior+ | RabbitMQ | 0 | 0 | Запланирован |
-| Junior+ | Nexus и Artifactory | 0 | 0 | Запланирован |
+| Junior+ | Helm и Kustomize | 6 | 10 | Минимум достигнут |
+| Junior+ | Ansible | 6 | 10 | Минимум достигнут |
+| Junior+ | Terraform и IaC | 6 | 10 | Минимум достигнут |
+| Junior+ | RabbitMQ | 6 | 10 | Минимум достигнут |
+| Junior+ | Nexus и Artifactory | 6 | 10 | Минимум достигнут |
 | Junior+ | Prometheus и Grafana | 6 | 10 | Минимум достигнут |
 | Junior+ | Централизованные логи | 6 | 10 | Минимум достигнут |
 | Junior+ | OpenTelemetry | 6 | 10 | Минимум достигнут |
-| Middle | DevSecOps | 0 | 0 | Запланирован |
-| Middle | Секреты и Vault | 0 | 0 | Запланирован |
-| Middle | Облачная инфраструктура | 0 | 0 | Запланирован |
-| Middle | GitOps и Argo CD | 0 | 0 | Запланирован |
+| Middle | DevSecOps | 6 | 10 | Минимум достигнут |
+| Middle | Секреты и Vault | 6 | 10 | Минимум достигнут |
+| Middle | Облачная инфраструктура | 6 | 10 | Минимум достигнут |
+| Middle | GitOps и Argo CD | 6 | 10 | Минимум достигнут |
 | Middle | SRE | 6 | 10 | Минимум достигнут |
 | Middle | Резервное копирование и восстановление | 6 | 10 | Минимум достигнут |
 | Middle | Высокая доступность | 6 | 10 | Минимум достигнут |

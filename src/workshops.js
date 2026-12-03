@@ -1,3 +1,5 @@
+import {juniorPlatform} from './junior-platform.js';
+import {infrastructureWorkshops} from './workflow-infrastructure.js';
 import {advancedLevelWorkshops} from './advanced-levels.js';
 import {beginnerCases} from './beginner-cases.js';
 import {juniorCases} from './junior-cases.js';
@@ -525,6 +527,8 @@ SCRIPT`
   },
   ...juniorWorkshops,
   backupWorkshop,
+  ...juniorPlatform,
+  ...infrastructureWorkshops,
   ...advancedLevelWorkshops
 ].map(module=>{
   const expansion=expansions[module.id];

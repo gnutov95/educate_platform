@@ -8,13 +8,13 @@ import {fileURLToPath} from 'node:url';
 import {workshops} from '../src/workshops.js';
 
 const labRoot=fileURLToPath(new URL('../public/labs/',import.meta.url));
-for (const {id, lab} of workshops) {
+for (const {id, lab, labScript} of workshops) {
   test(id + ' lab rejects initial state and accepts documented solution', async t=>{
     const temporary=await mkdtemp(join(tmpdir(),'satl-lab-'));
     t.after(()=>rm(temporary,{recursive:true,force:true}));
     const workspace=join(temporary, 'practice room');
     const invoke=(...args)=>spawnSync('bash',args,{cwd:temporary,encoding:'utf8',timeout:['docker','compose','go-probe','nginx'].includes(id)?120000:10000});
-    function verify(action) { return invoke(join(labRoot,id+'.sh'),action,workspace); }
+    function verify(action) { return invoke(join(labRoot,labScript || id+'.sh'),action,...(labScript?[id]:[]),workspace); }
     const setup=verify('setup');
     assert.equal(setup.status,0,setup.stderr);
     assert.equal(verify('check').status,1);

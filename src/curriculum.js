@@ -18,14 +18,14 @@ export const curriculum = [
   {
     level:'Junior+', goal:'Воспроизвести развёртывание, наблюдать его состояние и откатить релиз.',
     modules:[
-      ['Kubernetes','kubernetes'],['Helm и Kustomize'],['Ansible'],['Terraform и IaC'],['RabbitMQ'],
-      ['Nexus и Artifactory'],['Prometheus и Grafana','monitoring'],['Централизованные логи','logging'],['OpenTelemetry','otel']
+      ['Kubernetes','kubernetes'],['Helm и Kustomize','helm-kustomize'],['Ansible','ansible'],['Terraform и IaC','terraform'],['RabbitMQ','rabbitmq'],
+      ['Nexus и Artifactory','artifact-repos'],['Prometheus и Grafana','monitoring'],['Централизованные логи','logging'],['OpenTelemetry','otel']
     ]
   },
   {
     level:'Middle', goal:'Устранить инцидент, проверить восстановление и обосновать SLO.',
     modules:[
-      ['DevSecOps'],['Секреты и Vault'],['Облачная инфраструктура'],['GitOps и Argo CD'],['SRE','sre'],
+      ['DevSecOps','devsecops'],['Секреты и Vault','vault'],['Облачная инфраструктура','cloud'],['GitOps и Argo CD','gitops'],['SRE','sre'],
       ['Резервное копирование и восстановление','backup'],['Высокая доступность','availability'],['Производственные инциденты','incident-ops'],['Производительность','performance']
     ]
   },

@@ -81,13 +81,14 @@ function CasePractice({module,task}) {
 
 function Lab({module, task, exercise}) {
   const [hints,setHints]=useState(0);
-  const script=exercise?module.id+'-drills.sh':module.id+'.sh';
+  const script=exercise?module.id+'-drills.sh':module.labScript || module.id+'.sh';
   const workspace='satl-'+(exercise || module.id);
-  const selector=exercise?exercise+' ':'';
+  const selector=exercise?exercise+' ':module.labScript?module.id+' ':'';
   return <section className="card lecture workshop-lesson">
     <h2>{exercise?task.title:'Локальная лаборатория'}</h2><p>{task.task}</p>
     <p>Понадобится Linux или WSL с Bash{module.tools && ', '+module.tools} и стандартными GNU-утилитами. Сохрани файл рядом с будущей рабочей папкой.</p>
     <a className="button outline" href={import.meta.env.BASE_URL+'labs/'+script} download={script}>Скачать {script}</a>
+    {module.labScript && <p>Проверка использует локальные учебные данные. Для этой лаборатории достаточно Bash и Python 3.</p>}
     <h3>Подготовка</h3><pre>{'bash '+script+' setup '+selector+workspace+'\ncd '+workspace}</pre>
     {!exercise && module.images && <><p>Подготовь образы для лаборатории.</p><pre>{module.images.map(image=>'docker pull '+image).join('\n')}</pre></>}
     <p>Выполни задание в созданной папке. Чтобы начать заново, передай команде setup имя новой папки.</p>
