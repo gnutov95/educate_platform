@@ -72,7 +72,7 @@ function Catalog({completed, workshopCompleted}) {
       <img src={academyArt.delivery} alt="" width="768" height="512"/>
     </header>
     <div className="catalog-controls">
-      <div className="catalog-filters" aria-label="Уровень курса">{[['','Все курсы'],['Beginner','Beginner'],['Junior','Junior']].map(([key,label])=>
+      <div className="catalog-filters" aria-label="Уровень курса">{[['','Все курсы'],...curriculum.filter(group=>group.modules.some(([,id])=>id)).map(({level})=>[level,level])].map(([key,label])=>
         <button type="button" key={key} aria-pressed={level===key} onClick={()=>setLevel(key)}>{label}</button>)}</div>
       <label className="catalog-search"><Search size={19}/><input type="search" aria-label="Найти курс" placeholder="Найти курс" value={search} onChange={event=>setSearch(event.target.value)}/></label>
     </div>

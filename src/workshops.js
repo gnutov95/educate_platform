@@ -1,3 +1,5 @@
+import {backupWorkshop} from './backup-course.js';
+import {networksLessons, networksDrills} from './networks-extra.js';
 import {pythonLessons, pythonDrills} from './python-extra.js';
 import {gitLessons, gitDrills} from './git-extra.js';
 import {bashLessons, bashDrills} from './bash-extra.js';
@@ -444,13 +446,16 @@ SCRIPT`
           ['Проверяемый документ','Адресный план можно хранить как структуру, которую проверяет CI. В Python модуль ipaddress умеет проверять включение subnet_of и пересечение overlaps. Отдельно проверь ёмкость с учётом зарезервированных адресов и оставь место для роста.']
         ],
         example:"python3 -c 'import ipaddress as ip; print(ip.ip_network(\"10.42.0.32/27\").overlaps(ip.ip_network(\"10.42.0.0/27\")))'"
-      }
+      },
+      ...networksLessons
     ],
     quiz:[
       {prompt:'Сколько доступных узлов в обычной IPv4-сети /26?',choices:['64','62','30'],answer:1,explanation:'Из 64 адресов исключают адрес сети и широковещательный.'},
       {prompt:'Какой маршрут побеждает при совпадении /16 и /24?',choices:['/16','По умолчанию','/24'],answer:2,explanation:'Более длинный префикс точнее описывает назначение.'},
       {prompt:'Почему 10.42.0.80/26 нельзя строго записать как адрес сети?',choices:['.80 находится внутри блока, но не на его границе','/26 запрещён для IPv4','В /26 адрес должен оканчиваться на .0'],answer:0,explanation:'У .80 ненулевые биты узла. Граница этого блока — .64.'}
     ],
+    drillFile:'solution.py',
+    drills:networksDrills,
     lab:{
       task:'Заполни allocation.json в соответствии с topology.json. Выдели подсеть с минимум 40 доступными адресами для api и минимум 20 для worker. Подсети должны помещаться в VPC и не пересекаться друг с другом или с резервом.',
       hints:['Сначала рассчитай блок для более крупной команды.','/26 даёт 62 адреса узлов, /27 даёт 30.','Внутри /24 у /26 допустимы границы .0, .64, .128 и .192.','Попробуй разместить api в блоке, начинающемся с .64.'],
@@ -513,5 +518,6 @@ printf 'live=%s\\nready=%s\\n' "$live" "$ready"
 SCRIPT`
     }
   },
-  ...juniorWorkshops
+  ...juniorWorkshops,
+  backupWorkshop
 ];

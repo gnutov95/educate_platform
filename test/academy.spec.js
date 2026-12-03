@@ -219,3 +219,18 @@ test('dark progress distinguishes results and reveals the saved SQL attempt on m
   await expect(page.getByText('SELECT status FROM requests',{exact:true})).toBeVisible();
   expect(await page.locator('html').evaluate(element=>element.scrollWidth)).toBe(320);
 });
+
+test('Middle filter exposes recovery course and switches to its tested WAL practice', async ({page})=>{
+  await page.goto('/#catalog');
+  await page.getByRole('button',{name:'Middle',exact:true}).click();
+  const recovery=page.getByRole('article').filter({has:page.getByRole('heading',{name:'Резервное копирование и восстановление',exact:true})});
+  await expect(recovery.getByText('10 практик')).toBeVisible();
+  await recovery.getByRole('link',{name:'Открыть курс'}).click();
+  await page.getByRole('link',{name:'Учения, runbook и критерии завершения',exact:true}).click();
+  await expect(page.getByText('Лекция 6 из 6',{exact:true})).toBeVisible();
+  await page.getByRole('link',{name:'Сними копию базы с активным WAL',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Сними копию базы с активным WAL',exact:true})).toBeVisible();
+  const download=page.waitForEvent('download');
+  await page.getByRole('link',{name:'Скачать backup-drills.sh'}).click();
+  expect((await download).suggestedFilename()).toBe('backup-drills.sh');
+});

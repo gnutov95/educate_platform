@@ -13,7 +13,7 @@ export const academyArt = {
 const themes = {
   delivery:'delivery', git:'delivery', remotes:'delivery', artifact:'delivery', deb:'delivery', 'ci-release':'delivery',
   docker:'containers', compose:'containers', nginx:'proxy', networks:'proxy', protocols:'proxy',
-  python:'python', bash:'shell', processes:'shell', 'go-probe':'data'
+  backup:'data', python:'python', bash:'shell', processes:'shell', 'go-probe':'data'
 };
 
 export function courseArt(id) {
