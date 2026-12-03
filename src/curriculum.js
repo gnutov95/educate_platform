@@ -32,8 +32,8 @@ export const curriculum = [
   {
     level:'Advanced', goal:'Поставить ПО в автономном контуре и обосновать архитектурные решения.',
     modules:[
-      ['Linux hardening'],['Автономная сборка'],['Изолированные корпоративные сети'],
-      ['Технические собеседования'],['Практикум Debian, Ubuntu и Astra Linux']
+      ['Linux hardening','hardening'],['Автономная сборка','offline-build'],['Изолированные корпоративные сети','isolated-networks'],
+      ['Практикум Debian, Ubuntu и Astra Linux','linux-fleet'],['Технические собеседования','devops-interview']
     ]
   }
 ];

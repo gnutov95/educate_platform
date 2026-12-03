@@ -181,3 +181,61 @@ h2 {font-size:clamp(1.18rem,1.8vw,1.55rem);font-weight:800;}
   .topbar .icon {flex-shrink:0;}
   .workshop-banner h1 {overflow-wrap:anywhere;}
 }
+
+.workshop-banner[data-tone="polaris"], .course.tool-card[data-tone="polaris"] {
+  border-top: 3px solid #f47e55;
+}
+.tool-card[data-tone="polaris"] .cover-icon { background: #ffe2cc; color: #842d2b; }
+.polaris-path {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 15px 0 18px;
+  overflow: hidden;
+  border: 1px solid #725151;
+  border-radius: 16px;
+  background: linear-gradient(110deg, #201b31, #38232f);
+  color: #fff3ea;
+}
+.polaris-path:has(img) { grid-template-columns: minmax(0, .65fr) minmax(0, 1fr); }
+.polaris-path > img {
+  width: 100%;
+  height: 100%;
+  max-height: 220px;
+  object-fit: cover;
+}
+.polaris-path > div { padding: clamp(14px, 2.5vw, 25px); }
+.polaris-path h3 { margin: 0 0 6px; color: #ffe2cc; }
+.polaris-path p { margin: 0 0 14px; color: #f0dade; }
+.polaris-path ol { display: flex; flex-wrap: wrap; gap: 7px; padding: 0; margin: 0; list-style: none; }
+.polaris-path a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid #866469;
+  border-radius: 9px;
+  color: #fff5ee;
+  font-size: .83rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color .18s, border-color .18s;
+}
+.polaris-path a:hover, .polaris-path [aria-current="step"] {
+  background: #ffe2cc;
+  color: #412227;
+  border-color: #ffe2cc;
+}
+.polaris-path a:focus-visible { outline: 2px solid #fefbf5; outline-offset: 2px; }
+.polaris-timer { padding: 17px; margin-bottom: 16px; }
+.polaris-timer > div, .polaris-lab-link { display: flex; gap: 8px; align-items: center; }
+.polaris-timer h3 { margin: 0; }
+.polaris-timer [role="timer"] { margin: 4px 0; font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.polaris-timer [role="status"] { margin: 0 0 10px; }
+.polaris-lab-link { display: inline-flex; margin: 8px 0 0 12px; }
+@media (max-width: 600px) {
+  .polaris-path:has(img) { grid-template-columns: 1fr; }
+  .polaris-path > img { max-height: 130px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .polaris-path a { transition: none; }
+}

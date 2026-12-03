@@ -3,12 +3,13 @@ import {BookOpen, Box, Check, ChevronDown, ChevronRight, ClipboardCheck, Code2, 
 import {workshops} from './workshops.js';
 import {curriculum} from './curriculum.js';
 import {courseArt} from './art.js';
+import {InterviewTimer, PolarisPath, polarisIcons} from './Polaris.jsx';
 import {practiceCount, verifyArtifact} from './course-cases.js';
 
 const byId=new Map(workshops.map(module=>[module.id,module]));
 const brands={docker:'docker',compose:'docker',git:'git',remotes:'git',python:'python',nginx:'nginx','go-probe':'go'};
 const toolIcons={docker:Box,compose:Box,deb:Package,artifact:Package,git:GitFork,remotes:GitFork,networks:Network,protocols:Network,nginx:Network,python:Code2,'go-probe':Code2};
-const courseTone=(id)=>['docker','compose','nginx','networks','protocols'].includes(id)?'ocean':['git','remotes','delivery','artifact','deb'].includes(id)?'sunset':'violet';
+const courseTone=(id)=>Object.hasOwn(polarisIcons,id)?'polaris':['docker','compose','nginx','networks','protocols'].includes(id)?'ocean':['git','remotes','delivery','artifact','deb'].includes(id)?'sunset':'violet';
 
 export const workshopProgressKey = 'satl-workshop-quiz-v1';
 
@@ -26,8 +27,9 @@ export function WorkshopCards({completed, groups, sqlCard}) {
     if (!available.length && !extra) return null;
     return <section key={level} className="catalog-level">
       <div className="catalog-section-title"><h2>{level}</h2><span>{available.length+Number(Boolean(extra))} в каталоге</span></div>
-      <div className="workshop-cards">{available.map(module=>{
-        const Icon=toolIcons[module.id] || Terminal;
+      {level==='Advanced' && <PolarisPath/>}
+    <div className="workshop-cards">{available.map(module=>{
+        const Icon=polarisIcons[module.id] || toolIcons[module.id] || Terminal;
         return <article className="course card tool-card" data-tone={courseTone(module.id)} key={module.id}>
           <div className="course-cover"><img src={courseArt(module.id)} alt="" width="768" height="512" loading="lazy"/><span className="cover-icon">{brands[module.id]?<img className="course-brand" src={import.meta.env.BASE_URL+'art/icons/'+brands[module.id]+'.svg'} alt="" width="23" height="23" loading="lazy"/>:<Icon size={23}/>}</span></div>
           <div className="course-body"><span className="course-meta">{level} · {module.topic}</span><h3>{module.title}</h3><p>{module.summary}</p></div>
@@ -88,7 +90,7 @@ function Lab({module, task, exercise}) {
     <h2>{exercise?task.title:'Локальная лаборатория'}</h2><p>{task.task}</p>
     <p>Понадобится Linux или WSL с Bash{module.tools && ', '+module.tools} и стандартными GNU-утилитами. Сохрани файл рядом с будущей рабочей папкой.</p>
     <a className="button outline" href={import.meta.env.BASE_URL+'labs/'+script} download={script}>Скачать {script}</a>
-    {module.labScript && <p>Проверка использует локальные учебные данные. Для этой лаборатории достаточно Bash и Python 3.</p>}
+    {module.labScript && <p>{module.labNote || 'Проверка использует локальные учебные данные. Для этой лаборатории достаточно Bash и Python 3.'}</p>}
     <h3>Подготовка</h3><pre>{'bash '+script+' setup '+selector+workspace+'\ncd '+workspace}</pre>
     {!exercise && module.images && <><p>Подготовь образы для лаборатории.</p><pre>{module.images.map(image=>'docker pull '+image).join('\n')}</pre></>}
     <p>Выполни задание в созданной папке. Чтобы начать заново, передай команде setup имя новой папки.</p>
@@ -148,6 +150,7 @@ export function Workshop({module,panel,onQuizPassed}) {
       <div><span className="course-meta">{module.topic}</span><h1 ref={heading} tabIndex="-1">{module.title}</h1><p className="lead">{module.summary}</p>{module.related && <p className="incident-link"><a href={module.related.href}>{module.related.label}</a></p>}</div>
       <img src={courseArt(module.id)} alt="" width="768" height="512"/>
     </header>
+    {Object.hasOwn(polarisIcons,module.id) && <PolarisPath current={module.id}/>}
     <div className="workshop-layout">
       <nav className="card workshop-index" aria-label="Оглавление курса">
         <button type="button" className="workshop-menu" aria-expanded={menuOpen} onClick={()=>setMenuOpen(!menuOpen)}><List size={18}/> Оглавление курса <ChevronDown size={16}/></button>
@@ -163,6 +166,7 @@ export function Workshop({module,panel,onQuizPassed}) {
           <p className="course-meta">Лекция {index+1} из {module.lessons.length}</p><h2>{current.title}</h2>
           {current.lesson.sections.map(([title,body])=><section key={title}><h3>{title}</h3><p>{body}</p></section>)}<pre>{current.lesson.example}</pre>
         </article>}
+        {module.id==='devops-interview' && current.id==='lesson-6' && <InterviewTimer/>}
         {current.task && <Lab module={module} task={current.task} exercise={current.exercise}/>}
         {current.practice && <CasePractice module={module} task={current.practice}/>}
         {current.id==='quiz' && <WorkshopQuiz module={module} onQuizPassed={onQuizPassed}/>}

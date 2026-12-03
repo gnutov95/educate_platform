@@ -195,7 +195,7 @@ test('learning map switches levels and pace without expanding neighboring levels
   await expect(page.getByRole('link',{name:/Docker Compose/})).toHaveAttribute('href','#workshop/compose');
   await expect(page.getByRole('link',{name:/Основы Linux/})).toHaveCount(0);
   await page.getByRole('button',{name:'Advanced',exact:true}).click();
-  await expect(page.getByText('0 из 5 модулей доступны')).toBeVisible();
+  await expect(page.getByText('5 из 5 модулей доступны')).toBeVisible();
   await page.getByRole('button',{name:'3 мес.',exact:true}).click();
   await expect(page.getByText('20–25 ч/нед.')).toBeVisible();
 });
@@ -283,4 +283,39 @@ test('new workflow courses open all lessons, expose labs and grade GitOps result
   await page.getByLabel('Результат в формате JSON').fill('["api"]');
   await page.getByRole('button',{name:'Проверить результат'}).click();
   await expect(page.getByRole('status')).toContainText('Зачёт');
+});
+
+test('Advanced project links its five courses, validates an answer and runs the interview timer', async ({page})=>{
+  await page.setViewportSize({width:390,height:820});
+  await page.goto('/#catalog');
+  await page.getByRole('button',{name:'Advanced',exact:true}).click();
+  await expect(page.locator('.catalog .course')).toHaveCount(5);
+  const route=page.getByRole('region',{name:'Проект Полярис'});
+  await expect(route.getByRole('link')).toHaveCount(5);
+  await route.getByRole('link',{name:'Собрать комплект'}).click();
+  await expect(route.getByRole('link',{name:'Собрать комплект'})).toHaveAttribute('aria-current','step');
+  expect(await page.locator('html').evaluate(element=>element.scrollWidth)).toBe(390);
+  await page.getByRole('button',{name:'Оглавление курса'}).click();
+  await page.getByRole('link',{name:'Найди повреждённый вход',exact:true}).click();
+  const answer=page.getByLabel('Результат в формате JSON');
+  await answer.fill('["app"]');
+  await page.getByRole('button',{name:'Проверить результат'}).click();
+  await expect(page.getByRole('status')).toContainText('значение не соответствует');
+  await answer.fill('["lib"]');
+  await page.getByRole('button',{name:'Проверить результат'}).click();
+  await expect(page.getByRole('status')).toContainText('Зачёт');
+  await page.clock.install();
+  await page.goto('/#workshop/devops-interview/lesson-6');
+  await page.getByRole('button',{name:'Запустить таймер'}).click();
+  await expect(page.getByRole('status')).toContainText('Уточни цель и ограничения');
+  await page.clock.fastForward(121_000);
+  await expect(page.getByRole('status')).toContainText('Обоснуй решение');
+  await page.clock.fastForward(360_000);
+  await expect(page.getByRole('timer')).toHaveText('00:00');
+  await expect(page.getByRole('status')).toContainText('Время вышло');
+  await page.getByRole('link',{name:'Финальная защита',exact:true}).click();
+  await expect(page.getByText('bash ../advanced.sh check devops-interview .',{exact:true})).toBeVisible();
+  const download=page.waitForEvent('download');
+  await page.getByRole('link',{name:'Скачать advanced.sh'}).click();
+  expect((await download).suggestedFilename()).toBe('advanced.sh');
 });

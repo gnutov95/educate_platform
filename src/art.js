@@ -7,10 +7,12 @@ export const academyArt = {
   python:base+'python.webp',
   shell:base+'shell.webp',
   proxy:base+'proxy.webp',
-  incident:base+'incident.webp'
+  incident:base+'incident.webp',
+  polaris:base+'polaris.webp'
 };
 
 const themes = {
+  polaris:'polaris', hardening:'systems', 'offline-build':'polaris', 'isolated-networks':'proxy', 'linux-fleet':'shell', 'devops-interview':'incident',
   'helm-kustomize':'containers', ansible:'shell', terraform:'proxy', rabbitmq:'data', 'artifact-repos':'delivery',
   devsecops:'incident', vault:'systems', cloud:'proxy', gitops:'delivery',
   delivery:'delivery', git:'delivery', remotes:'delivery', artifact:'delivery', deb:'delivery', 'ci-release':'delivery',
