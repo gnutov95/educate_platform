@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {BookOpen, Box, Check, Code2, GitFork, Network, Package, Terminal, Timer} from 'lucide-react';
+import {BookOpen, Box, Check, ChevronDown, ChevronRight, ClipboardCheck, Code2, GitFork, List, Network, Package, Terminal, Timer} from 'lucide-react';
 import {workshops} from './workshops.js';
 import {curriculum} from './curriculum.js';
 import {courseArt} from './art.js';
@@ -97,7 +97,12 @@ export function Workshop({module,panel,onQuizPassed}) {
   const [menuOpen,setMenuOpen]=useState(false);
   const heading=useRef(null);
   useEffect(()=>{heading.current?.focus({preventScroll:true});},[current.id]);
-  const links=(list)=>list.map(page=><li key={page.id}><a href={base+page.id} aria-current={current.id===page.id?'page':undefined} onClick={()=>setMenuOpen(false)}>{page.title}</a></li>);
+  const links=(items,Icon,numbered=false)=>items.map((page,position)=><li key={page.id}>
+    <a href={base+page.id} aria-current={current.id===page.id?'page':undefined} onClick={()=>setMenuOpen(false)}>
+      <span className="outline-marker">{numbered?String(position+1).padStart(2,'0'):<Icon size={15}/>}</span>
+      <span>{page.title}</span><ChevronRight className="outline-chevron" size={13}/>
+    </a>
+  </li>);
   return <><a className="back" href="#catalog">Каталог курсов</a>
     <header className="workshop-banner" data-tone={courseTone(module.id)}>
       <div><span className="course-meta">{module.topic}</span><h1 ref={heading} tabIndex="-1">{module.title}</h1><p className="lead">{module.summary}</p></div>
@@ -105,11 +110,12 @@ export function Workshop({module,panel,onQuizPassed}) {
     </header>
     <div className="workshop-layout">
       <nav className="card workshop-index" aria-label="Оглавление курса">
-        <button type="button" className="button outline workshop-menu" aria-expanded={menuOpen} onClick={()=>setMenuOpen(!menuOpen)}>Оглавление курса</button>
+        <button type="button" className="workshop-menu" aria-expanded={menuOpen} onClick={()=>setMenuOpen(!menuOpen)}><List size={18}/> Оглавление курса <ChevronDown size={16}/></button>
+        <div className="outline-desktop-title"><List size={17}/> Оглавление курса</div>
         <div className={menuOpen?'workshop-links opened':'workshop-links'}>
-          <h2>Лекции</h2><ol>{links(pages.filter(page=>page.lesson))}</ol>
-          <h2>Практика</h2><ul>{links(pages.filter(page=>page.task))}</ul>
-          <h2>Итоги</h2><ul>{links(pages.filter(page=>page.id==='quiz'))}</ul>
+          <div className="outline-group"><h2><BookOpen size={15}/> Лекции <span>{module.lessons.length}</span></h2><ol role="list">{links(pages.filter(page=>page.lesson),BookOpen,true)}</ol></div>
+          <div className="outline-group"><h2><Terminal size={15}/> Практика</h2><ul role="list">{links(pages.filter(page=>page.task),Terminal)}</ul></div>
+          <div className="outline-group"><h2><ClipboardCheck size={15}/> Итоги</h2><ul role="list">{links(pages.filter(page=>page.id==='quiz'),ClipboardCheck)}</ul></div>
         </div>
       </nav>
       <div className="workshop-page" key={current.id}>

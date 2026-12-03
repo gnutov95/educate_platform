@@ -10,6 +10,8 @@ import {incidents} from './incidents.js';
 import {academyArt} from './art.js';
 import './style.css';
 import './academy.css';
+import {LearningMap, ProgressHeader, ProgressPanels} from './StudyViews.jsx';
+import './study.css';
 
 const SqlEditor = lazy(()=>import('./SqlEditor.jsx'));
 const navigation = [
@@ -118,24 +120,6 @@ function Dashboard({completed, history, workshopCompleted}) {
   </>;
 }
 
-function LearningMap({completed, workshopCompleted}) {
-  const [plan,setPlan] = useState(6);
-  return <><h1>Карта обучения</h1><p className="lead">От устройства Linux до эксплуатации распределённых сервисов.</p>
-    <div className="plan card"><h2>Интенсив</h2><div className="tabs">{[3,6,12].map(months=><button type="button" key={months} aria-pressed={plan===months} onClick={()=>setPlan(months)}>{months} мес.</button>)}</div><p>{({3:'20–25 ч/нед. · основы и один проект',6:'12–16 ч/нед. · полный маршрут с повторением и разбором инцидентов',12:'7–10 ч/нед. · специализация и портфолио'})[plan]}</p></div>
-    <div className="level-list">{curriculum.map(({level,goal,modules})=><section className="card level" key={level}>
-      <h2>{level}</h2><p>{goal}</p>
-      {level==='Junior' && <p><a href="#lesson/filter">SQL для диагностики сервисов</a> · {completed.length}/{lessons.length} навыков</p>}
-      <details open={level==='Beginner'}>
-        <summary>Программа уровня</summary>
-        <ul>{modules.map(([title,id])=><li key={title}>
-          {id?<a href={'#workshop/'+id}>{title}</a>:title}
-          <small>{id?(workshopCompleted.includes(id)?'Тест зачтён':'Доступен'):'Запланирован'}</small>
-        </li>)}</ul>
-      </details>
-    </section>)}</div>
-  </>;
-}
-
 function LessonNavigation({lesson, completed}) {
   return <nav className="lesson-nav card" aria-label="Лекции модуля">{lessons.map(item=><a key={item.id} href={'#lesson/'+item.id} aria-current={item.id===lesson.id?'page':undefined}>{completed.includes(item.id)?<Check size={16}/>:<BookOpen size={16}/>} {item.title}</a>)}</nav>;
 }
@@ -229,7 +213,7 @@ function Practice({lesson,theme,mode,user,record,onServerProgress}) {
   </>;
 }
 
-function Profile({mode,user,progress,onAuth}) {
+function Profile({mode,user,progress,workshopCompleted,onAuth}) {
   const [register,setRegister]=useState(false);
   const [message,setMessage]=useState('');
   const [pending,setPending]=useState(false);
@@ -243,15 +227,13 @@ function Profile({mode,user,progress,onAuth}) {
     } catch(err) {setMessage(err.message);}
     finally {setPending(false);}
   }
-  return <><h1>Мой прогресс</h1>
+  return <><ProgressHeader mode={mode} user={user} progress={progress} workshopCompleted={workshopCompleted}/>
     {mode==='server' && <section className="card account">
-      {user ? <><p>{user.email}</p><button className="button outline" onClick={async()=>{try{await api('logout',{});onAuth(null);}catch(err){setMessage(err.message);}}}>Выйти</button></>:
+      {user ? <><button className="button outline" onClick={async()=>{try{await api('logout',{});onAuth(null);}catch(err){setMessage(err.message);}}}>Выйти</button></>:
         <><h2>{register?'Регистрация':'Вход'}</h2><form onSubmit={authenticate}><label>Email<input name="email" type="email" autoComplete="email" required/></label><label>Пароль<input name="password" type="password" autoComplete={register?'new-password':'current-password'} minLength="10" maxLength="128" required/></label><button className="button primary" disabled={pending}>{register?'Создать аккаунт':'Войти'}</button></form><button type="button" className="text-button" onClick={()=>{setRegister(!register);setMessage('');}}>{register?'Уже есть аккаунт':'Создать аккаунт'}</button></>}
       {message && <p className="failure" role="alert">{message}</p>}
     </section>}
-    {mode==='static' && <p className="lead">Прогресс сохраняется в этом браузере.</p>}
-    <section className="card progress"><h2>Освоено навыков · {progress.completed.length}/{lessons.length}</h2><progress value={progress.completed.length} max={lessons.length}/><ul>{lessons.map(lesson=><li key={lesson.id}>{progress.completed.includes(lesson.id)?<Check size={18}/>:<Code2 size={18}/>} <a href={'#lesson/'+lesson.id}>{lesson.skill}</a></li>)}</ul></section>
-    <section className="card progress"><h2>История попыток</h2>{progress.history.length ? progress.history.map((entry,i)=><details key={entry.time+'-'+i}><summary>{lessons.find(l=>l.id===entry.task)?.title} · {entry.passed?'Зачёт':'Не зачтено'} · {new Date(entry.time).toLocaleString('ru')}</summary><pre>{entry.source}</pre></details>):<p>После первой проверки здесь появится решение и его результат.</p>}</section>
+    <ProgressPanels progress={progress}/>
   </>;
 }
 
@@ -309,7 +291,7 @@ function App() {
     workshop:route.workshop && <Workshop key={route.workshop.id} module={route.workshop} panel={route.panel} onQuizPassed={recordWorkshop}/>,
     lesson:route.task && <Lecture lesson={route.task} completed={progress.completed}/>,
     practice:route.task && <Practice key={(user?.email || 'guest')+':'+route.task.id} lesson={route.task} theme={theme} mode={mode} user={user} record={record} onServerProgress={refresh}/>,
-    profile:<Profile mode={mode} user={user} progress={progress} onAuth={setUser}/>
+    profile:<Profile mode={mode} user={user} progress={progress} workshopCompleted={workshopCompleted} onAuth={setUser}/>
   };
   const sectionName=route.page==='lesson'?'Лекция':route.page==='workshop'?'Модуль':route.page==='incident'?'Инциденты':navigation.find(([id])=>id===route.page)?.[1];
   return <div className="shell"><a className="skip" href="#main-content" onClick={event=>{event.preventDefault();document.querySelector('main').focus();}}>К содержанию</a>

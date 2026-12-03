@@ -186,3 +186,36 @@ test('incident catalog and navigation fit a narrow screen in dark mode', async (
   await expect(page.getByRole('heading',{name:'Тренажёр инцидентов'})).toBeVisible();
   expect(await page.locator('html').evaluate(element=>element.scrollWidth)).toBe(320);
 });
+
+test('learning map switches levels and pace without expanding neighboring levels', async ({page})=>{
+  await page.goto('/#map');
+  await expect(page.getByRole('link',{name:/Основы Linux/})).toBeVisible();
+  await page.getByRole('button',{name:'Junior',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Junior',exact:true})).toBeVisible();
+  await expect(page.getByRole('link',{name:/Docker Compose/})).toHaveAttribute('href','#workshop/compose');
+  await expect(page.getByRole('link',{name:/Основы Linux/})).toHaveCount(0);
+  await page.getByRole('button',{name:'Advanced',exact:true}).click();
+  await expect(page.getByText('0 из 5 модулей доступны')).toBeVisible();
+  await page.getByRole('button',{name:'3 мес.',exact:true}).click();
+  await expect(page.getByText('20–25 ч/нед.')).toBeVisible();
+});
+
+test('dark progress distinguishes results and reveals the saved SQL attempt on mobile', async ({page})=>{
+  await page.setViewportSize({width:320,height:760});
+  await page.addInitScript(()=>{
+    globalThis.localStorage.setItem('satl-theme','dark');
+    globalThis.localStorage.setItem('satl-progress',JSON.stringify({
+      completed:['filter'],
+      history:[
+        {task:'filter',passed:true,time:'2026-12-03T10:00:00Z',source:'SELECT status FROM requests'},
+        {task:'group',passed:false,time:'2026-12-03T09:00:00Z',source:'SELECT 1'}
+      ]
+    }));
+  });
+  await page.goto('/#profile');
+  await expect(page.getByRole('heading',{name:'Освоено навыков · 1/10'})).toBeVisible();
+  await expect(page.getByText('Не зачтено',{exact:true})).toBeVisible();
+  await page.locator('.attempt summary').first().click();
+  await expect(page.getByText('SELECT status FROM requests',{exact:true})).toBeVisible();
+  expect(await page.locator('html').evaluate(element=>element.scrollWidth)).toBe(320);
+});
