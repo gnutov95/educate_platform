@@ -22,7 +22,7 @@ export function WorkshopCards({completed}) {
           <div className="course-icon">{brands[module.id]?<img className="course-brand" src={import.meta.env.BASE_URL+'art/icons/'+brands[module.id]+'.svg'} alt="" width="23" height="23" loading="lazy"/>:<Icon size={23}/>}</div>
           <div className="course-body"><span className="course-meta">{level} · {module.topic}</span><h3>{module.title}</h3><p>{module.summary}</p></div>
           <div className="course-footer"><span><BookOpen size={16}/> {module.lessons.length} лекции</span><span><Timer size={16}/> {module.duration} мин</span>
-            {module.drills && <span><Terminal size={16}/> {module.drills.length+1} практик</span>}
+            <span><Terminal size={16}/> {module.drills?.length ? module.drills.length+1+' практик' : '1 практика'}</span>
             {completed.includes(module.id) && <span className="success"><Check size={16}/> Тест зачтён</span>}
             <a href={'#workshop/'+module.id}>Открыть курс</a>
           </div>
@@ -46,7 +46,7 @@ function Lab({module, task, exercise}) {
     <p>Выполни задание в созданной папке. Чтобы начать заново, передай команде setup имя новой папки.</p>
     <h3>Проверка из рабочей папки</h3><pre>{'bash ../'+script+' check '+selector+'.'}</pre>
     {hints>0 && <ol>{task.hints.slice(0,hints).map(hint=><li key={hint}>{hint}</li>)}</ol>}
-    {hints===task.hints.length+1 && <><h3>Разбор решения</h3>{exercise && module.id==='bash' && <p>Содержимое solution.sh</p>}<pre>{task.solution}</pre><p>Из рабочей папки запусти команду проверки и сравни её вывод со своим результатом.</p></>}
+    {hints===task.hints.length+1 && <><h3>Разбор решения</h3>{exercise && module.drillFile && <p>Содержимое {module.drillFile}</p>}<pre>{task.solution}</pre><p>Из рабочей папки запусти команду проверки и сравни её вывод со своим результатом.</p></>}
     {hints<=task.hints.length && <button className="button outline" onClick={()=>setHints(hints+1)}>Открыть подсказку {hints+1}/{task.hints.length+1}</button>}
     <p><a href={module.source}>{module.sourceName}</a></p>
   </section>;

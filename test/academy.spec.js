@@ -143,3 +143,22 @@ test('mascot reveals an Easter egg after three activations', async ({page})=>{
   await mascot.press('Enter');
   await expect(page.getByRole('status')).toContainText('Пасхалка!');
 });
+
+for (const course of [
+  {id:'git', exercise:'resolve-merge', title:'Объедини изменения конфигурации', sample:'git merge incoming'},
+  {id:'python', exercise:'atomic-report', title:'Обнови отчёт без потери предыдущего', sample:'os.replace'}
+]) {
+  test(course.id+' expanded practice opens from the sixth lecture and downloads its checker', async ({page})=>{
+    await page.goto('/#workshop/'+course.id+'/lesson-6');
+    await expect(page.getByText('Лекция 6 из 6',{exact:true})).toBeVisible();
+    await page.getByRole('link',{name:course.title,exact:true}).click();
+    await expect(page).toHaveURL(new RegExp('/'+course.exercise+'$'));
+    await expect(page.getByRole('heading',{name:course.title,exact:true})).toBeVisible();
+    const download=page.waitForEvent('download');
+    await page.getByRole('link',{name:'Скачать '+course.id+'-drills.sh'}).click();
+    expect((await download).suggestedFilename()).toBe(course.id+'-drills.sh');
+    await page.getByRole('button',{name:'Открыть подсказку 1/2'}).click();
+    await page.getByRole('button',{name:'Открыть подсказку 2/2'}).click();
+    await expect(page.locator('.workshop-lesson pre').last()).toContainText(course.sample);
+  });
+}

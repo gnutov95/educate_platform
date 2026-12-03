@@ -1,3 +1,5 @@
+import {pythonLessons, pythonDrills} from './python-extra.js';
+import {gitLessons, gitDrills} from './git-extra.js';
 import {bashLessons, bashDrills} from './bash-extra.js';
 import {linuxLessons, linuxDrills} from './linux-extra.js';
 import {juniorWorkshops} from './junior.js';
@@ -247,6 +249,7 @@ chmod 600 -- archive/errors.log`
       {prompt:'Куда направить сообщение о недоступном файле?',choices:['В stdout перед числом','В stderr','В сам входной файл'],answer:1,explanation:'Машина сможет разобрать stdout, а человек увидит диагностику отдельно.'},
       {prompt:'Какой случай успешен по контракту счётчика?',choices:['Путь отсутствует','Файл не прочитан','Файл прочитан, ошибок ноль'],answer:2,explanation:'Отсутствие совпадений — результат успешно выполненного анализа.'}
     ],
+    drillFile:'solution.sh',
     drills:bashDrills,
     lab:{
       task:'Напиши count-errors.sh. Принимай один путь. Для читаемого обычного файла выведи число строк, первое поле которых равно ERROR, и верни 0. Для отсутствующего файла или неверного числа аргументов верни 2 и запиши диагностику только в stderr.',
@@ -315,13 +318,15 @@ SCRIPT`
           ]
         ],
         "example": "git bisect start\ngit bisect bad v1.2.0\ngit bisect good v1.1.0\ngit bisect run ./repro.sh\ngit bisect reset"
-      }
+      },
+      ...gitLessons
     ],
     quiz:[
       {prompt:'Что показывает git diff --staged?',choices:['Разницу между индексом и HEAD','Все коммиты в ветке','Разницу между рабочей копией и индексом'],answer:0,explanation:'Этот diff показывает содержимое следующего коммита относительно HEAD.'},
       {prompt:'Какая ссылка движется при коммите в fix/timeout?',choices:['lab-start','fix/timeout','main'],answer:1,explanation:'Новый коммит двигает активную ветку. Остальные ссылки сохраняют позицию.'},
       {prompt:'Как посмотреть сохранённый service.conf без переключения?',choices:['git status -- service.conf','git add service.conf','git show fix/timeout:service.conf'],answer:2,explanation:'Синтаксис ссылка:путь извлекает объект из выбранного снимка.'}
     ],
+    drills:gitDrills,
     lab:{
       task:'От исходного коммита создай fix/timeout. Установи timeout_seconds=5, оставь retries=2 и сохрани правку коммитом. В main должен остаться исходный снимок, рабочая копия должна быть чистой.',
       hints:['Проверь указатель main и состояние рабочей копии.','Сохрани правку в отдельной ветке (branch).','Используй git switch -c и проверь git diff --staged перед коммитом.','В индекс должен попасть только service.conf.'],
@@ -333,7 +338,7 @@ git commit -m 'Increase upstream timeout to five seconds'`
     }
   },
   {
-    id:'python', title:'Python для автоматизации', tools:'Python 3', topic:'Структурированные журналы', duration:60,
+    id:'python', title:'Python для автоматизации', tools:'Python 3.8+', topic:'Структурированные журналы', duration:60,
     source:'https://docs.python.org/3/library/json.html',
     sourceName:'Python · JSON encoder and decoder',
     summary:'Собери сводку HTTP 5xx из потока событий JSON Lines.',
@@ -364,13 +369,16 @@ git commit -m 'Increase upstream timeout to five seconds'`
           ['Исключения на границе','Лови ожидаемые ошибки около ввода и декодирования, а неожиданные ошибки исправляй как дефекты программы. Номер строки полезнее полного содержимого события: он даёт указатель для диагностики и не копирует токены или личные данные из журнала в stderr.']
         ],
         example:'import json\nimport sys\n\ntry:\n    json.loads("{broken}")\nexcept json.JSONDecodeError:\n    print("Некорректная запись", file=sys.stderr)'
-      }
+      },
+      ...pythonLessons
     ],
     quiz:[
       {prompt:'Как ограничить память при чтении JSON Lines?',choices:['Вызвать read() и разделить текст','Итерироваться по файлу построчно','Загрузить весь файл в список'],answer:1,explanation:'Итерация читает очередную строку и позволяет сразу обработать объект.'},
       {prompt:'Что вернёт успешная сводка без серверных ошибок?',choices:['Сообщение в stderr','Код 2','JSON-объект {}'],answer:2,explanation:'Пустой объект представляет корректный результат без групп.'},
       {prompt:'Когда писать итог в stdout по контракту лаборатории?',choices:['После проверки всего входа','После каждой строки','До открытия файла'],answer:0,explanation:'Если позже встретится повреждённая запись, в stdout не должно оказаться частичного отчёта.'}
     ],
+    drillFile:'solution.py',
+    drills:pythonDrills,
     lab:{
       task:'В summarize.py принимай путь к JSON Lines. Для строк с целым status 500–599 посчитай события по service. Выведи один JSON-объект. При некорректной записи завершись с кодом 2, оставь stdout пустым и запиши диагностику в stderr.',
       hints:['Прочитай документ построчно.','Валидируй структуру сразу после декодирования.','Используй json.loads и collections.Counter.','Вызови json.dumps после завершения цикла.'],

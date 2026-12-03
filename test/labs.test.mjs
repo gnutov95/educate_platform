@@ -47,8 +47,8 @@ for (const module of workshops.filter(item=>item.drills)) {
         const setup=run('setup');
         assert.equal(setup.status,0,setup.stderr);
         assert.equal(run('check').status,1);
-        if (module.id==='bash') {
-          await writeFile(join(workspace,'solution.sh'), '#!/usr/bin/env bash\n'+drill.solution+'\n');
+        if (module.drillFile) {
+          await writeFile(join(workspace,module.drillFile), drill.solution+'\n');
         } else {
           const solved=invoke('-c','set -e\ncd -- "$1"\n'+drill.solution,'reference',workspace);
           assert.equal(solved.status,0,solved.stderr);
