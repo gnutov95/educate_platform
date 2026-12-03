@@ -1,6 +1,9 @@
 import React, {useState} from 'react';
 import {Activity, ClipboardList, FileSearch} from 'lucide-react';
 import {incidents} from './incidents.js';
+import {academyArt} from './art.js';
+
+const incidentArt={queue:academyArt.incident,gateway:academyArt.proxy,disk:academyArt.shell};
 
 const progressKey='satl-incidents-v1';
 const steps=['Определи причину','Выбери действие','Подтверди восстановление'];
@@ -16,7 +19,8 @@ function readCompleted() {
 export function IncidentCatalog() {
   const completed=readCompleted();
   return <><h1>Тренажёр инцидентов</h1><p className="lead">Возьми тикет дежурного, собери улики и восстанови сервис в учебном сценарии.</p>
-    <div className="incident-cards">{incidents.map(item=><article className="card incident-card" key={item.id}>
+    <div className="incident-cards">{incidents.map(item=><article className="card incident-card incident-cover-card" key={item.id}>
+      <img src={incidentArt[item.id]} alt="" width="768" height="512" loading="lazy"/>
       <span className="course-icon"><Activity size={22}/></span><p className="course-meta">{item.topic}</p>
       <h2>{item.title}</h2><p>{item.report}</p>
       {completed.includes(item.id) && <p className="success">Расследование завершено</p>}

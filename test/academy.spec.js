@@ -162,3 +162,19 @@ for (const course of [
     await expect(page.locator('.workshop-lesson pre').last()).toContainText(course.sample);
   });
 }
+
+test('illustrated catalog filters courses by level and search at mobile width', async ({page})=>{
+  await page.setViewportSize({width:390,height:760});
+  await page.goto('/#catalog');
+  await expect(page.locator('.catalog-banner img')).toBeVisible();
+  await page.getByRole('button',{name:'Junior',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Основы Linux',exact:true})).toHaveCount(0);
+  await page.getByRole('searchbox',{name:'Найти курс'}).fill('compose');
+  await expect(page.locator('.catalog .course')).toHaveCount(1);
+  await expect(page.getByRole('heading',{name:'Docker Compose',exact:true})).toBeVisible();
+  await page.getByRole('searchbox',{name:'Найти курс'}).fill('нет такого курса');
+  await expect(page.getByRole('heading',{name:'Курсы не найдены'})).toBeVisible();
+  await page.getByRole('button',{name:'Сбросить фильтры'}).click();
+  await expect(page.getByRole('heading',{name:'Основы Linux',exact:true})).toBeVisible();
+  expect(await page.locator('html').evaluate(element=>element.scrollWidth)).toBe(390);
+});

@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {BookOpen, Box, Check, Code2, GitFork, Network, Package, Terminal, Timer} from 'lucide-react';
 import {workshops} from './workshops.js';
 import {curriculum} from './curriculum.js';
+import {courseArt} from './art.js';
 
 const byId=new Map(workshops.map(module=>[module.id,module]));
 const brands={docker:'docker',compose:'docker',git:'git',remotes:'git',python:'python',nginx:'nginx','go-probe':'go'};
@@ -10,16 +11,24 @@ const courseTone=(id)=>['docker','compose','nginx','networks','protocols'].inclu
 
 export const workshopProgressKey = 'satl-workshop-quiz-v1';
 
-export function WorkshopCards({completed}) {
-  return curriculum.map(({level,modules})=>{
-    const available=modules.map(([,id])=>byId.get(id)).filter(Boolean);
-    if (!available.length) return null;
+export function matchingWorkshopGroups(levelFilter, query) {
+  return curriculum.filter(({level})=>!levelFilter || levelFilter===level).map(({level,modules})=>({
+    level,
+    available:modules.map(([,id])=>byId.get(id)).filter(module=>
+      module && [module.id,module.title,module.topic,module.summary].join(' ').toLocaleLowerCase('ru').includes(query))
+  }));
+}
+
+export function WorkshopCards({completed, groups, sqlCard}) {
+  return groups.map(({level,available})=>{
+    const extra=level==='Junior'?sqlCard:null;
+    if (!available.length && !extra) return null;
     return <section key={level} className="catalog-level">
-      <h2>{level}</h2>
+      <div className="catalog-section-title"><h2>{level}</h2><span>{available.length+Number(Boolean(extra))} в каталоге</span></div>
       <div className="workshop-cards">{available.map(module=>{
         const Icon=toolIcons[module.id] || Terminal;
         return <article className="course card tool-card" data-tone={courseTone(module.id)} key={module.id}>
-          <div className="course-icon">{brands[module.id]?<img className="course-brand" src={import.meta.env.BASE_URL+'art/icons/'+brands[module.id]+'.svg'} alt="" width="23" height="23" loading="lazy"/>:<Icon size={23}/>}</div>
+          <div className="course-cover"><img src={courseArt(module.id)} alt="" width="768" height="512" loading="lazy"/><span className="cover-icon">{brands[module.id]?<img className="course-brand" src={import.meta.env.BASE_URL+'art/icons/'+brands[module.id]+'.svg'} alt="" width="23" height="23" loading="lazy"/>:<Icon size={23}/>}</span></div>
           <div className="course-body"><span className="course-meta">{level} · {module.topic}</span><h3>{module.title}</h3><p>{module.summary}</p></div>
           <div className="course-footer"><span><BookOpen size={16}/> {module.lessons.length} лекции</span><span><Timer size={16}/> {module.duration} мин</span>
             <span><Terminal size={16}/> {module.drills?.length ? module.drills.length+1+' практик' : '1 практика'}</span>
@@ -27,7 +36,7 @@ export function WorkshopCards({completed}) {
             <a href={'#workshop/'+module.id}>Открыть курс</a>
           </div>
         </article>;
-      })}</div>
+      })}{extra}</div>
     </section>;
   });
 }
@@ -89,7 +98,11 @@ export function Workshop({module,panel,onQuizPassed}) {
   const heading=useRef(null);
   useEffect(()=>{heading.current?.focus({preventScroll:true});},[current.id]);
   const links=(list)=>list.map(page=><li key={page.id}><a href={base+page.id} aria-current={current.id===page.id?'page':undefined} onClick={()=>setMenuOpen(false)}>{page.title}</a></li>);
-  return <><a className="back" href="#catalog">Каталог курсов</a><h1 ref={heading} tabIndex="-1">{module.title}</h1><p className="lead">{module.summary}</p>
+  return <><a className="back" href="#catalog">Каталог курсов</a>
+    <header className="workshop-banner" data-tone={courseTone(module.id)}>
+      <div><span className="course-meta">{module.topic}</span><h1 ref={heading} tabIndex="-1">{module.title}</h1><p className="lead">{module.summary}</p></div>
+      <img src={courseArt(module.id)} alt="" width="768" height="512"/>
+    </header>
     <div className="workshop-layout">
       <nav className="card workshop-index" aria-label="Оглавление курса">
         <button type="button" className="button outline workshop-menu" aria-expanded={menuOpen} onClick={()=>setMenuOpen(!menuOpen)}>Оглавление курса</button>

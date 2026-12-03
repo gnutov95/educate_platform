@@ -1,13 +1,15 @@
 import React, {useEffect, useRef, useState, lazy, Suspense} from 'react';
 import {createRoot} from 'react-dom/client';
-import {Activity, BookOpen, Check, ChevronRight, CircleHelp, Code2, Database, FlaskConical, GitFork, GraduationCap, LayoutDashboard, Map, Menu, Moon, Sun, Terminal, Timer, UserRound} from 'lucide-react';
+import {Activity, BookOpen, Check, ChevronRight, CircleHelp, Code2, Database, FlaskConical, GitFork, GraduationCap, LayoutDashboard, Map, Menu, Moon, Search, Sun, Terminal, Timer, UserRound} from 'lucide-react';
 import {lessons, orders} from './content.js';
 import {workshops} from './workshops.js';
 import {curriculum} from './curriculum.js';
-import {Workshop, WorkshopCards, workshopProgressKey} from './Workshop.jsx';
+import {Workshop, WorkshopCards, matchingWorkshopGroups, workshopProgressKey} from './Workshop.jsx';
 import {Incident, IncidentCatalog} from './Incidents.jsx';
 import {incidents} from './incidents.js';
+import {academyArt} from './art.js';
 import './style.css';
+import './academy.css';
 
 const SqlEditor = lazy(()=>import('./SqlEditor.jsx'));
 const navigation = [
@@ -47,13 +49,41 @@ function Mascot() {
 }
 
 function CourseCard({completed}) {
-  return <article className="course card">
-    <div className="course-icon"><Database size={24}/></div>
+  return <article className="course card tool-card" data-tone="violet">
+    <div className="course-cover"><img src={academyArt.data} alt="" width="768" height="512" loading="lazy"/><span className="cover-icon"><Database size={23}/></span></div>
     <div className="course-body"><span className="course-meta">Junior · Наблюдаемость</span>
     <h3>SQL для диагностики сервисов</h3><p>От отдельных HTTP-ошибок до сводки для дежурного инженера.</p></div>
     <div className="course-footer"><span><BookOpen size={16}/> {lessons.length} лекций</span><span><Code2 size={16}/> {lessons.length} практик</span><a href={'#lesson/'+(lessons.find(l=>!completed.includes(l.id)) || lessons[0]).id}>Открыть курс</a></div>
   </article>;
 }
+
+function Catalog({completed, workshopCompleted}) {
+  const [level,setLevel]=useState('');
+  const [search,setSearch]=useState('');
+  const query=search.trim().toLocaleLowerCase('ru');
+  const sqlCard='sql для диагностики сервисов наблюдаемость'.includes(query) ? <CourseCard completed={completed}/> : null;
+  const groups=matchingWorkshopGroups(level,query);
+  const hasCourses=groups.some(group=>group.available.length || (group.level==='Junior' && sqlCard));
+  return <div className="catalog">
+    <header className="catalog-banner">
+      <div><h1>Каталог курсов</h1><p>От командной строки до поставки и диагностики сервисов.</p></div>
+      <img src={academyArt.delivery} alt="" width="768" height="512"/>
+    </header>
+    <div className="catalog-controls">
+      <div className="catalog-filters" aria-label="Уровень курса">{[['','Все курсы'],['Beginner','Beginner'],['Junior','Junior']].map(([key,label])=>
+        <button type="button" key={key} aria-pressed={level===key} onClick={()=>setLevel(key)}>{label}</button>)}</div>
+      <label className="catalog-search"><Search size={19}/><input type="search" aria-label="Найти курс" placeholder="Найти курс" value={search} onChange={event=>setSearch(event.target.value)}/></label>
+    </div>
+    {hasCourses ? <WorkshopCards completed={workshopCompleted} groups={groups} sqlCard={sqlCard}/> :
+      <section className="card catalog-empty"><h2>Курсы не найдены</h2><p>Измени запрос или сбрось фильтры.</p><button type="button" className="button outline" onClick={()=>{setLevel('');setSearch('');}}>Сбросить фильтры</button></section>}
+  </div>;
+}
+
+const featured=[
+  {title:'Основы Linux', label:'Системное администрирование', art:'systems', href:'#workshop/linux'},
+  {title:'Docker Compose', label:'Контейнеры и развёртывание', art:'containers', href:'#workshop/compose'},
+  {title:'Тренажёр инцидентов', label:'Расследования на дежурстве', art:'incident', href:'#incidents'}
+];
 
 function Dashboard({completed, history, workshopCompleted}) {
   const next = lessons.find(l=>!completed.includes(l.id)) || lessons[0];
@@ -67,16 +97,23 @@ function Dashboard({completed, history, workshopCompleted}) {
       <div className="hero-content">
         <span className="hero-kicker"><Terminal size={17}/> Satl Academy</span>
         <h1>DevOps начинается<br/>с практики.</h1>
-        <p>Разбирайся в работе сервисов, исследуй ошибки и подтверждай навыки на реальных инструментах.</p>
+        <p>Разворачивай сервисы, разбирай инциденты и отрабатывай навыки в лабораториях с автоматической проверкой.</p>
         <div className="hero-actions"><a className="button white" href={nextHref}>{hasProgress ? 'Продолжить обучение' : 'Начать обучение'}</a><a className="button ghost" href="#map">Карта обучения</a></div>
       </div>
+    </section>
+    <section className="feature-section">
+      <div className="dashboard-heading"><h2>Учебные направления</h2><a href="#catalog">Весь каталог <ChevronRight size={16}/></a></div>
+      <div className="feature-grid">{featured.map(item=><a href={item.href} className="feature-tile" key={item.href} data-art={item.art}>
+        <img src={academyArt[item.art]} alt="" width="768" height="512"/>
+        <div><small>{item.label}</small><h3>{item.title}</h3></div><ChevronRight className="tile-arrow" size={21}/>
+      </a>)}</div>
     </section>
     <section className="metrics" aria-label="Статистика">
       {[[Database,completed.length+'/'+lessons.length,'Навыки SQL'],[FlaskConical,history.length,'Последние попытки'],[Activity,workshopCompleted.length+'/'+beginner.length,'Тесты Beginner']].map(([Icon,value,label])=><div className="card metric" key={label}><span className="metric-icon"><Icon size={20}/></span><div><strong>{value}</strong><span>{label}</span></div></div>)}
     </section>
     <div className="dashboard-grid">
       <section><h2>Практика SQL</h2><CourseCard completed={completed}/><p className="incident-link"><a href="#incidents">Разобрать инцидент на дежурстве</a></p></section>
-      <section><h2>Твой маршрут</h2><div className="card route">{lessons.map(lesson=><a href={'#lesson/'+lesson.id} key={lesson.id}><span className={completed.includes(lesson.id)?'done':''}>{completed.includes(lesson.id)?<Check size={15}/>:<Code2 size={15}/>}</span><div><strong>{lesson.title}</strong><small>{lesson.skill}</small></div><ChevronRight size={16}/></a>)}</div></section>
+      <section><h2>Темы курса SQL</h2><div className="card route">{lessons.map(lesson=><a href={'#lesson/'+lesson.id} key={lesson.id}><span className={completed.includes(lesson.id)?'done':''}>{completed.includes(lesson.id)?<Check size={15}/>:<Code2 size={15}/>}</span><div><strong>{lesson.title}</strong><small>{lesson.skill}</small></div><ChevronRight size={16}/></a>)}</div></section>
     </div>
   </>;
 }
@@ -266,7 +303,7 @@ function App() {
   const sections={
     dashboard:<Dashboard {...progress} workshopCompleted={workshopCompleted}/>,
     map:<LearningMap completed={progress.completed} workshopCompleted={workshopCompleted}/>,
-    catalog:<><h1>Каталог курсов</h1><p className="lead">Лекции и практические задания по DevOps.</p><div className="catalog"><WorkshopCards completed={workshopCompleted}/><CourseCard completed={progress.completed}/></div></>,
+    catalog:<Catalog completed={progress.completed} workshopCompleted={workshopCompleted}/>,
     incidents:<IncidentCatalog/>,
     incident:route.incident && <Incident key={route.incident.id} item={route.incident}/>,
     workshop:route.workshop && <Workshop key={route.workshop.id} module={route.workshop} panel={route.panel} onQuizPassed={recordWorkshop}/>,
