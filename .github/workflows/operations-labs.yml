@@ -38,3 +38,25 @@ jobs:
           cluster_name: satl-operations
       - name: Check readiness and disruption budget
         run: bash public/labs/operations/kubernetes.sh kind-satl-operations readiness
+  istio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: helm/kind-action@v1.12.0
+        with:
+          cluster_name: satl-mesh
+          node_image: kindest/node:v1.32.2
+      - name: Install Istio in the temporary cluster
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISTIO_VERSION: 1.28.2
+        run: |
+          cd "$RUNNER_TEMP"
+          archive="istioctl-$ISTIO_VERSION-linux-amd64.tar.gz"
+          gh release download "$ISTIO_VERSION" -R istio/istio -p "$archive" -p "$archive.sha256"
+          echo "$(awk 'NR == 1 {print $1}' "$archive.sha256")  $archive" | sha256sum -c
+          tar -xzf "$archive" istioctl
+          "$RUNNER_TEMP/istioctl" --context kind-satl-mesh install --set profile=demo -y
+          printf '%s\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: bash public/labs/operations/kubernetes.sh kind-satl-mesh istio
