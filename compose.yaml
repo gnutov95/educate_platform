@@ -1,6 +1,12 @@
 services:
   academy:
     build: .
+    environment:
+      - PUBLIC_ORIGIN
+      - DATA_KEY_HEX
+      - PD_OPERATOR_NAME
+      - PD_OPERATOR_ADDRESS
+      - PD_OPERATOR_EMAIL
     ports:
       - "127.0.0.1:8787:8787"
     volumes:

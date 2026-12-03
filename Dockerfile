@@ -12,7 +12,7 @@ RUN npm run build \
 
 FROM node:24-bookworm-slim
 WORKDIR /app
-ENV NODE_ENV=production DB_PATH=/app/data/academy.sqlite PORT=8787
+ENV NODE_ENV=production DB_PATH=/app/data/academy.sqlite PORT=8787 BIND_HOST=0.0.0.0
 COPY --from=build --chown=node:node /runtime/ ./
 USER node
 EXPOSE 8787

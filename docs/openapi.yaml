@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Satl Academy API
-  version: 0.1.0
+  version: 0.2.0
   description: API локального профиля Satl Academy.
 servers:
   - url: http://127.0.0.1:8787
@@ -32,11 +32,29 @@ paths:
                 type: object
                 properties:
                   mode: {const: server}
+                  consentVersion: {type: string, format: date}
+                  operator:
+                    oneOf:
+                      - type: 'null'
+                      - type: object
+                        properties:
+                          name: {type: string}
+                          address: {type: string}
+                          email: {type: string, format: email}
   /api/register:
     post:
       summary: Создать аккаунт и начать сессию
       requestBody:
-        $ref: '#/components/requestBodies/Credentials'
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, consent]
+              properties:
+                email: {type: string, format: email, maxLength: 254}
+                password: {type: string, minLength: 10, maxLength: 128, writeOnly: true}
+                consent: {type: string, format: date, description: Редакция согласия из API status}
       responses:
         '201':
           $ref: '#/components/responses/Account'
@@ -82,11 +100,56 @@ paths:
                     oneOf:
                       - $ref: '#/components/schemas/User'
                       - type: 'null'
+  /api/consent:
+    post:
+      summary: Подтвердить текущую редакцию согласия
+      security:
+        - session: []
+        - secureSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [consent]
+              properties:
+                consent: {type: string, format: date}
+      responses:
+        '200':
+          description: Согласие зарегистрировано и возвращён текущий аккаунт
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+  /api/delete-account:
+    post:
+      summary: Удалить аккаунт, попытки и все сессии
+      security:
+        - session: []
+        - secureSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password: {type: string, maxLength: 128, writeOnly: true}
+      responses:
+        '200':
+          description: Аккаунт удалён
+        '401':
+          $ref: '#/components/responses/Error'
+        '409':
+          $ref: '#/components/responses/Error'
   /api/progress:
     get:
       summary: Получить освоенные навыки и последние 30 попыток
       security:
         - session: []
+        - secureSession: []
       responses:
         '200':
           description: Прогресс аккаунта
@@ -108,6 +171,7 @@ paths:
       summary: Выполнить и оценить запрос на учебных данных
       security:
         - session: []
+        - secureSession: []
       requestBody:
         required: true
         content:
@@ -163,6 +227,10 @@ components:
       type: apiKey
       in: cookie
       name: satl
+    secureSession:
+      type: apiKey
+      in: cookie
+      name: __Host-satl
   requestBodies:
     Credentials:
       required: true
@@ -199,6 +267,7 @@ components:
       type: object
       properties:
         email: {type: string, format: email}
+        consentRequired: {type: boolean}
     Task:
       type: string
       enum: [filter, group, threshold, rate, slowest, coverage, histogram, latency-budget, error-pairs, latency-baseline]

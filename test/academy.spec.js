@@ -24,6 +24,7 @@ test('account progress is saved by the application server', async ({page})=>{
   await page.getByRole('button',{name:'Создать аккаунт'}).click();
   await page.getByLabel('Email').fill('learner@example.test');
   await page.getByLabel('Пароль').fill('learn-sql-safely');
+  await page.getByRole('checkbox',{name:'Даю согласие на обработку персональных данных'}).check();
   await page.getByRole('button',{name:'Создать аккаунт'}).click();
   await expect(page.getByText('learner@example.test')).toBeVisible();
   await page.goto('/#practice/filter');
@@ -32,6 +33,12 @@ test('account progress is saved by the application server', async ({page})=>{
   await expect(page.getByRole('heading',{name:'Задание зачтено'})).toBeVisible({timeout:10000});
   await page.goto('/#profile');
   await expect(page.getByRole('heading',{name:'Освоено навыков · 1/10'})).toBeVisible();
+  await page.getByText('Удалить аккаунт и отозвать согласие',{exact:true}).click();
+  await page.getByLabel('Подтверди пароль').fill('learn-sql-safely');
+  await page.getByRole('button',{name:'Удалить аккаунт',exact:true}).click();
+  await expect(page.getByRole('status')).toContainText('Аккаунт удалён');
+  await page.getByRole('link',{name:'Политика обработки персональных данных',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Политика обработки персональных данных',exact:true})).toBeVisible();
 });
 
 test('beginner module quiz, lab download and local progress', async ({page})=>{

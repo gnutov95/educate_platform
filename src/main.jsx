@@ -1,3 +1,4 @@
+import {Consent, ConsentCheckbox, Privacy} from './Privacy.jsx';
 import React, {useEffect, useRef, useState, lazy, Suspense} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Activity, BookOpen, Check, ChevronRight, CircleHelp, Code2, Database, FlaskConical, GitFork, GraduationCap, LayoutDashboard, Map, Menu, Moon, Search, Sun, Terminal, Timer, UserRound} from 'lucide-react';
@@ -28,7 +29,7 @@ const readPage = () => {
   if (page==='workshop' && !workshop) return {page:'catalog'};
   const incident=incidents.find(item=>item.id===task);
   if (page==='incident') return incident ? {page,incident} : {page:'incidents'};
-  return {workshop,panel,page:navigation.some(([id])=>id===page) || ['lesson','workshop'].includes(page) ? page : 'dashboard', task:lessons.find(lesson=>lesson.id===task) || lessons[0]};
+  return {workshop,panel,page:navigation.some(([id])=>id===page) || ['lesson','workshop','privacy','consent'].includes(page) ? page : 'dashboard', task:lessons.find(lesson=>lesson.id===task) || lessons[0]};
 };
 async function api(path, body) {
   const response = await fetch('./api/'+path, body === undefined ? undefined : {
@@ -154,8 +155,8 @@ function Results({result}) {
 
 function Practice({lesson,theme,mode,user,record,onServerProgress}) {
   const hints = lesson.hints.length===4 ? [...lesson.hints,lesson.solution] : lesson.hints;
-  const draftKey = 'satl-draft-'+(user?.email || 'guest')+'-'+lesson.id;
-  const [source,setSource]=useState(()=>localStorage.getItem(draftKey) ?? lesson.starter);
+  const draftKey = 'satl-draft-guest-'+lesson.id;
+  const [source,setSource]=useState(()=>user ? lesson.starter : localStorage.getItem(draftKey) ?? lesson.starter);
   const [hintCount,setHintCount]=useState(0);
   const [result,setResult]=useState(null);
   const [error,setError]=useState('');
@@ -169,7 +170,7 @@ function Practice({lesson,theme,mode,user,record,onServerProgress}) {
     clearTimeout(timer.current);
   }
   useEffect(()=>{alive.current=true;return ()=>{alive.current=false;clearJob();};},[]);
-  function save(value) { setSource(value); localStorage.setItem(draftKey,value); }
+  function save(value) { setSource(value); if (!user) localStorage.setItem(draftKey,value); }
   async function execute(check) {
     setError(''); setResult(null); setRunning(true);
     if (check && mode==='server' && user) {
@@ -213,27 +214,65 @@ function Practice({lesson,theme,mode,user,record,onServerProgress}) {
   </>;
 }
 
-function Profile({mode,user,progress,workshopCompleted,onAuth}) {
+function Profile({mode,user,progress,workshopCompleted,onAuth,version}) {
   const [register,setRegister]=useState(false);
-  const [message,setMessage]=useState('');
+  const [message,setMessage]=useState(null);
   const [pending,setPending]=useState(false);
-  async function authenticate(event) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    setMessage(''); setPending(true);
+  async function submit(path,body,notice) {
+    setMessage(null); setPending(true);
     try {
-      const data=await api(register?'register':'login',{email:form.get('email'),password:form.get('password')});
-      onAuth(data.user);
-    } catch(err) {setMessage(err.message);}
-    finally {setPending(false);}
+      const data=await api(path,body);
+      onAuth(data.user || null);
+      if(notice) setMessage({text:notice});
+    } catch (error) { setMessage({text:error.message,error:true}); }
+    finally { setPending(false); }
+  }
+  function authenticate(event) {
+    event.preventDefault();
+    const form=new FormData(event.currentTarget);
+    const credentials={email:form.get('email'),password:form.get('password')};
+    if (register && form.has('consent')) credentials.consent=version;
+    void submit(register?'register':'login',credentials);
   }
   return <><ProgressHeader mode={mode} user={user} progress={progress} workshopCompleted={workshopCompleted}/>
+    {mode==='static' && <p>На GitHub Pages доступен гостевой режим. Учётные записи работают в серверной версии.</p>}
     {mode==='server' && <section className="card account">
-      {user ? <><button className="button outline" onClick={async()=>{try{await api('logout',{});onAuth(null);}catch(err){setMessage(err.message);}}}>Выйти</button></>:
-        <><h2>{register?'Регистрация':'Вход'}</h2><form onSubmit={authenticate}><label>Email<input name="email" type="email" autoComplete="email" required/></label><label>Пароль<input name="password" type="password" autoComplete={register?'new-password':'current-password'} minLength="10" maxLength="128" required/></label><button className="button primary" disabled={pending}>{register?'Создать аккаунт':'Войти'}</button></form><button type="button" className="text-button" onClick={()=>{setRegister(!register);setMessage('');}}>{register?'Уже есть аккаунт':'Создать аккаунт'}</button></>}
-      {message && <p className="failure" role="alert">{message}</p>}
+      {user ? <>
+        <button className="button outline" disabled={pending} onClick={()=>submit('logout',{})}>Выйти</button>
+        {user.consentRequired && <form onSubmit={event=>{event.preventDefault();void submit('consent',{consent:version});}}>
+          <h2>Подтверди согласие для сохранения прогресса</h2><ConsentCheckbox/>
+          <button className="button primary" disabled={pending}>Подтвердить согласие</button>
+        </form>}
+        <details><summary>Удалить аккаунт и отозвать согласие</summary>
+          <p>Будут удалены регистрация и серверная история попыток. Все сеансы завершатся.</p>
+          <form onSubmit={event=>{
+            event.preventDefault();
+            void submit('delete-account',{password:new FormData(event.currentTarget).get('password')},'Аккаунт удалён.');
+          }}>
+            <label>Подтверди пароль<input name="password" type="password" autoComplete="current-password" maxLength="128" required/></label>
+            <button className="button outline" disabled={pending}>Удалить аккаунт</button>
+          </form>
+        </details>
+      </> : <>
+        <h2>{register?'Регистрация':'Вход'}</h2>
+        <form onSubmit={authenticate}>
+          <label>Email<input name="email" type="email" autoComplete="email" maxLength="254" required/></label>
+          <label>Пароль<input name="password" type="password" autoComplete={register?'new-password':'current-password'} minLength="10" maxLength="128" required/></label>
+          {register && <ConsentCheckbox/>}
+          <button className="button primary" disabled={pending}>{register?'Создать аккаунт':'Войти'}</button>
+        </form>
+        <button type="button" className="text-button" disabled={pending} onClick={()=>{setRegister(!register);setMessage(null);}}>{register?'Уже есть аккаунт':'Создать аккаунт'}</button>
+      </>}
+      {message && <p className={message.error?'failure':'success'} role={message.error?'alert':'status'}>{message.text}</p>}
     </section>}
     <ProgressPanels progress={progress}/>
+    <details className="card account"><summary>Очистить учебные данные этого браузера</summary>
+      <p>Очистка удалит гостевой прогресс, черновики и отметки курсов и тренажёров.</p>
+      <button className="button outline" onClick={()=>{
+        for (const key of Object.keys(localStorage)) if (key.startsWith('satl-')) localStorage.removeItem(key);
+        location.reload();
+      }}>Очистить данные браузера</button>
+    </details>
   </>;
 }
 
@@ -242,6 +281,7 @@ function App() {
   const [theme,setTheme]=useState(()=>localStorage.getItem('satl-theme')==='dark'?'dark':'light');
   const [open,setOpen]=useState(false);
   const [mode,setMode]=useState('static');
+  const [privacy,setPrivacy]=useState({});
   const [user,setUser]=useState(null);
   const [guest,setGuest]=useState(localProgress);
   const [workshopCompleted,setWorkshopCompleted]=useState(()=>{
@@ -259,8 +299,11 @@ function App() {
   const [serverError,setServerError]=useState('');
   useEffect(()=>{
     const change=()=>{setRoute(readPage());setOpen(false);window.scrollTo(0,0);};
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith('satl-draft-') && !key.startsWith('satl-draft-guest-')) localStorage.removeItem(key);
+    }
     addEventListener('hashchange',change);
-    api('status').then(status=>{if(status.mode==='server') {setMode('server');return api('me').then(data=>setUser(data.user));}}).catch(()=>{});
+    api('status').then(status=>{if(status.mode==='server') {setPrivacy(status);setMode('server');return api('me').then(data=>setUser(data.user));}}).catch(()=>{});
     return ()=>removeEventListener('hashchange',change);
   },[]);
   useEffect(()=>{document.documentElement.dataset.theme=theme;localStorage.setItem('satl-theme',theme);},[theme]);
@@ -272,7 +315,7 @@ function App() {
       if (userRef.current===account) {setServerProgress(data);setServerError('');}
     } catch(err) {if(userRef.current===account)setServerError(err.message);}
   }
-  useEffect(()=>{setServerProgress(null);setServerError('');if(user)refresh(user);},[user]);
+  useEffect(()=>{setServerProgress(null);setServerError('');if(user && !user.consentRequired)refresh(user);},[user]);
   function record(entry) {
     setGuest(previous=>{
       const completed=entry.passed?[...new Set([...previous.completed,entry.task])]:previous.completed;
@@ -291,9 +334,11 @@ function App() {
     workshop:route.workshop && <Workshop key={route.workshop.id} module={route.workshop} panel={route.panel} onQuizPassed={recordWorkshop}/>,
     lesson:route.task && <Lecture lesson={route.task} completed={progress.completed}/>,
     practice:route.task && <Practice key={(user?.email || 'guest')+':'+route.task.id} lesson={route.task} theme={theme} mode={mode} user={user} record={record} onServerProgress={refresh}/>,
-    profile:<Profile mode={mode} user={user} progress={progress} workshopCompleted={workshopCompleted} onAuth={setUser}/>
+    profile:<Profile mode={mode} user={user} progress={progress} workshopCompleted={workshopCompleted} onAuth={setUser} version={privacy.consentVersion}/>,
+    privacy:<Privacy operator={privacy.operator}/>,
+    consent:<Consent operator={privacy.operator} version={privacy.consentVersion}/>
   };
-  const sectionName=route.page==='lesson'?'Лекция':route.page==='workshop'?'Модуль':route.page==='incident'?'Инциденты':navigation.find(([id])=>id===route.page)?.[1];
+  const sectionName=['privacy','consent'].includes(route.page)?'Персональные данные':route.page==='lesson'?'Лекция':route.page==='workshop'?'Модуль':route.page==='incident'?'Инциденты':navigation.find(([id])=>id===route.page)?.[1];
   return <div className="shell"><a className="skip" href="#main-content" onClick={event=>{event.preventDefault();document.querySelector('main').focus();}}>К содержанию</a>
     <aside className={'sidebar'+(open?' sidebar-open':'')}>
       <a className="brand" href="#dashboard"><span><Terminal size={23}/></span><strong>Satl Academy</strong></a>
@@ -301,7 +346,7 @@ function App() {
       <a className="repo" href="https://github.com/gnutov95/educate_platform"><GitFork size={18}/> Репозиторий</a>
     </aside>
     <div className="main-column"><header className="topbar"><button className="icon menu" aria-expanded={open} aria-label="Меню" onClick={()=>setOpen(!open)}><Menu size={21}/></button><div><GraduationCap size={19}/><span>Обучение</span><ChevronRight size={15}/><strong>{sectionName}</strong></div><button className="icon theme" aria-label={theme==='dark'?'Светлая тема':'Тёмная тема'} onClick={()=>setTheme(theme==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={20}/>:<Moon size={20}/>}</button><a className="icon profile" href="#profile" aria-label="Мой профиль"><UserRound size={19}/></a></header>
-    <main id="main-content" tabIndex="-1">{serverError && <p className="error card" role="alert">{serverError}</p>}{sections[route.page]}</main></div>
+    <main id="main-content" tabIndex="-1">{serverError && <p className="error card" role="alert">{serverError}</p>}{sections[route.page]}</main><footer className="privacy-footer"><a href="#privacy">Политика обработки персональных данных</a></footer></div>
   </div>;
 }
 

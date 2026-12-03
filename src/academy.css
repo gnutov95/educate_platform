@@ -239,3 +239,9 @@ h2 {font-size:clamp(1.18rem,1.8vw,1.55rem);font-weight:800;}
 @media (prefers-reduced-motion: reduce) {
   .polaris-path a { transition: none; }
 }
+
+.privacy-footer { padding: 12px clamp(16px, 4vw, 42px) 24px; font-size: .9rem; }
+.consent-choice { margin-block: 8px; }
+.account .consent-choice label { display: flex; align-items: start; gap: 9px; }
+.account .consent-choice input[type="checkbox"] { width: auto; margin: .3em 0 0; }
+.account details { margin-block: 12px; }
