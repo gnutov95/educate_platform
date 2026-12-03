@@ -178,3 +178,11 @@ test('illustrated catalog filters courses by level and search at mobile width', 
   await expect(page.getByRole('heading',{name:'Основы Linux',exact:true})).toBeVisible();
   expect(await page.locator('html').evaluate(element=>element.scrollWidth)).toBe(390);
 });
+
+test('incident catalog and navigation fit a narrow screen in dark mode', async ({page})=>{
+  await page.setViewportSize({width:320,height:740});
+  await page.goto('/#incidents');
+  await page.getByRole('button',{name:'Тёмная тема'}).click();
+  await expect(page.getByRole('heading',{name:'Тренажёр инцидентов'})).toBeVisible();
+  expect(await page.locator('html').evaluate(element=>element.scrollWidth)).toBe(320);
+});

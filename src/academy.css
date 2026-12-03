@@ -173,3 +173,11 @@ h2 {font-size:clamp(1.18rem,1.8vw,1.55rem);font-weight:800;}
   .workshop-banner .course-meta {font-size:.75rem;}
   .workshop-banner h1 {letter-spacing:-.05em;}
 }
+
+@media(max-width:360px) {
+  .topbar>div {min-width:0;gap:6px;}
+  .topbar>div>span,.topbar>div>svg {display:none;}
+  .topbar strong {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+  .topbar .icon {flex-shrink:0;}
+  .workshop-banner h1 {overflow-wrap:anywhere;}
+}
